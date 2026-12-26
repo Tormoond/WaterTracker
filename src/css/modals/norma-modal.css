@@ -1,0 +1,72 @@
+.norma-formulas {
+  display: grid;
+  gap: 16px;
+}
+
+.norma-formula {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.norma-formula dd {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.norma-note {
+  margin: 12px 0 24px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--note);
+}
+
+.norma-note span {
+  color: var(--accent);
+}
+
+.norma-modal .radio-group .modal-subtitle {
+  margin-bottom: 16px;
+}
+
+.norma-modal .field {
+  margin-top: 16px;
+}
+
+.norma-modal .modal-text {
+  margin-bottom: 8px;
+}
+
+.norma-modal .field > .modal-subtitle {
+  margin-bottom: 16px;
+}
+
+.norma-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 24px;
+}
+
+.norma-result output {
+  flex-shrink: 0;
+  min-width: 60px;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .norma-formulas {
+    grid-template-columns: repeat(2, max-content);
+    gap: 24px;
+  }
+
+  .norma-result output {
+    min-width: 0;
+  }
+}

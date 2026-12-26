@@ -1,0 +1,142 @@
+.month {
+  position: relative;
+}
+
+.month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month-switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+}
+
+.month-label {
+  min-width: 120px;
+  text-align: center;
+}
+
+.month-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  transition: color var(--transition);
+}
+
+.month-arrow:hover {
+  color: var(--warning);
+}
+
+.month-arrow:disabled {
+  color: var(--accent-soft);
+  opacity: 0.6;
+  cursor: default;
+}
+
+.month-list {
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  justify-content: space-between;
+  row-gap: 16px;
+  margin-top: 16px;
+}
+
+.month-day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 34px;
+}
+
+.month-day-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  font-size: 14px;
+  background-color: var(--background);
+  transition: box-shadow var(--transition);
+}
+
+.month-day.is-partial .month-day-number {
+  border-color: var(--warning);
+}
+
+.month-day.is-today .month-day-number {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.month-day:not(:disabled):hover .month-day-number,
+.month-day.is-active .month-day-number {
+  box-shadow: var(--shadow-button);
+}
+
+.month-day:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.month-day-percent {
+  min-height: 16px;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.month-info {
+  position: absolute;
+  bottom: 0;
+  left: -8px;
+  z-index: 1;
+  display: grid;
+  gap: 16px;
+  width: calc(100% + 16px);
+  padding: 24px 12px;
+  border-radius: var(--radius);
+  background-color: var(--background);
+  box-shadow: var(--shadow-popover);
+}
+
+.month-info-date {
+  color: var(--accent);
+}
+
+.month-info b {
+  margin-left: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .month-list {
+    grid-template-columns: repeat(10, 34px);
+    row-gap: 20px;
+  }
+
+  .month-day-number {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+
+  .month-day-percent {
+    font-size: 12px;
+  }
+
+  .month-info {
+    left: 0;
+    width: 292px;
+    padding: 24px 16px;
+  }
+}

@@ -1,0 +1,118 @@
+<dialog class="modal setting-modal" data-modal="setting" aria-labelledby="setting-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="setting-modal-title">Setting</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="./img/icons.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <form class="js-setting-form" novalidate>
+    <h3 class="modal-subtitle">Your photo</h3>
+    <div class="setting-photo">
+      <span class="avatar is-large js-setting-avatar" aria-hidden="true"></span>
+      <label class="setting-upload">
+        <input class="visually-hidden js-setting-photo" type="file" accept="image/*" />
+        <svg width="16" height="16" aria-hidden="true">
+          <use href="./img/icons.svg#icon-upload"></use>
+        </svg>
+        Upload a photo
+      </label>
+    </div>
+    <p class="field-error" data-error-for="avatar"></p>
+    <div class="setting-columns">
+      <div class="setting-profile">
+        <fieldset class="radio-group">
+          <legend class="modal-subtitle">Your gender identity</legend>
+          <label class="radio"><input type="radio" name="gender" value="woman" /> Woman</label>
+          <label class="radio"><input type="radio" name="gender" value="man" /> Man</label>
+        </fieldset>
+        <div class="field">
+          <label class="modal-subtitle" for="setting-name">Your name</label>
+          <input class="field-input" type="text" id="setting-name" name="name" maxlength="32" autocomplete="name" aria-describedby="setting-name-error" />
+          <p class="field-error" id="setting-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label class="modal-subtitle" for="setting-email">E-mail</label>
+          <input class="field-input" type="email" id="setting-email" name="email" autocomplete="email" aria-describedby="setting-email-error" />
+          <p class="field-error" id="setting-email-error" data-error-for="email"></p>
+        </div>
+      </div>
+      <div class="setting-password">
+        <h3 class="modal-subtitle">Password</h3>
+        <div class="field">
+          <label class="modal-text" for="setting-old-password">Outdated password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-old-password"
+              name="oldPassword"
+              placeholder="Password"
+              autocomplete="current-password"
+              aria-describedby="setting-old-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-old-password-error" data-error-for="oldPassword"></p>
+        </div>
+        <div class="field">
+          <label class="modal-text" for="setting-new-password">New Password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-new-password"
+              name="newPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+              aria-describedby="setting-new-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-new-password-error" data-error-for="newPassword"></p>
+        </div>
+        <div class="field">
+          <label class="modal-text" for="setting-repeat-password">Repeat new password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-repeat-password"
+              name="repeatPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+              aria-describedby="setting-repeat-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-repeat-password-error" data-error-for="repeatPassword"></p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="button modal-button" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>

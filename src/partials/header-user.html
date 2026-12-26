@@ -1,0 +1,40 @@
+<header class="header">
+  <div class="container header-container">
+    <load src="partials/logo.html" />
+    <div class="header-actions">
+      <load src="partials/theme-toggle.html" />
+      <div class="user-menu js-user-menu">
+        <button
+          class="user-menu-toggle js-user-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="user-menu-list"
+        >
+          <span class="user-menu-name js-user-name"></span>
+          <span class="avatar js-user-avatar" aria-hidden="true"></span>
+          <svg class="user-menu-arrow" width="16" height="16" aria-hidden="true">
+            <use href="./img/icons.svg#icon-chevron-down"></use>
+          </svg>
+        </button>
+        <ul class="user-menu-list js-user-menu-list" id="user-menu-list" hidden>
+          <li>
+            <button class="user-menu-link" type="button" data-modal-open="setting">
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-settings"></use>
+              </svg>
+              Setting
+            </button>
+          </li>
+          <li>
+            <button class="user-menu-link" type="button" data-modal-open="logout">
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="./img/icons.svg#icon-logout"></use>
+              </svg>
+              Log out
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>

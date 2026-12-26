@@ -1,0 +1,80 @@
+.setting-photo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.setting-upload {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.setting-upload:hover {
+  color: var(--warning);
+}
+
+.setting-upload:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.setting-columns {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.setting-modal .modal-subtitle {
+  margin-bottom: 8px;
+}
+
+.setting-modal .radio-group .modal-subtitle {
+  margin-bottom: 12px;
+}
+
+.setting-profile {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.setting-password .modal-subtitle {
+  margin-bottom: 12px;
+}
+
+.setting-password .field + .field {
+  margin-top: 12px;
+}
+
+.setting-password .modal-text {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 768px) {
+  .setting-columns {
+    max-width: 392px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .setting-modal {
+    max-width: 1008px;
+  }
+
+  .setting-columns {
+    grid-template-columns: 392px 392px;
+    max-width: none;
+  }
+
+  .setting-profile {
+    align-content: space-between;
+  }
+}

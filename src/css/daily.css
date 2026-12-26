@@ -1,0 +1,183 @@
+.daily {
+  position: relative;
+}
+
+.daily-norma {
+  width: max-content;
+  min-width: 164px;
+  padding: 8px 20px;
+  border: 1px solid var(--surface);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  box-shadow: var(--shadow-card);
+}
+
+.daily-norma-title {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.daily-norma-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.daily-norma-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--accent);
+}
+
+.daily-norma-edit {
+  color: var(--muted);
+  transition: color var(--transition);
+}
+
+.daily-norma-edit:hover {
+  color: var(--warning);
+}
+
+.daily-bottle {
+  width: 218px;
+  height: auto;
+  margin: 8px auto 0;
+}
+
+.daily-actions {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.progress {
+  --progress: 0%;
+}
+
+.progress-title {
+  margin-left: 2px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--accent);
+}
+
+.progress-track {
+  position: relative;
+  height: 8px;
+  margin: 10px 14px 0 10px;
+  border-radius: 4px;
+  background-color: var(--border);
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progress);
+  border-radius: inherit;
+  background-color: var(--accent-soft);
+  transition: width 500ms ease-out;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: clamp(7px, var(--progress), 100% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background-color: var(--background);
+  transform: translate(-50%, -50%);
+  transition: left 500ms ease-out;
+}
+
+.progress-scale {
+  position: relative;
+  height: 34px;
+  margin: 6px 14px 0 10px;
+}
+
+.progress-mark {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--accent);
+  transform: translateX(-50%);
+}
+
+.progress-mark::before {
+  content: '';
+  width: 1px;
+  height: 8px;
+  background-color: var(--border);
+}
+
+.progress-mark.is-start {
+  left: 0;
+}
+
+.progress-mark.is-end {
+  left: 100%;
+}
+
+.progress-mark.is-current {
+  left: clamp(7px, var(--progress), 100% - 7px);
+  font-size: 16px;
+  font-weight: 500;
+  transition: left 500ms ease-out;
+}
+
+/* Поточне значення не має налазити на підписи 0% і 100% */
+.progress.is-near-start .is-start,
+.progress.is-near-end .is-end {
+  visibility: hidden;
+}
+
+@media (min-width: 768px) {
+  .daily-norma {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .daily-norma-value {
+    font-size: 24px;
+    line-height: 26px;
+  }
+
+  .daily-bottle {
+    width: 402px;
+    margin-top: 0;
+  }
+
+  .daily-actions {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: center;
+    gap: 32px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .daily-norma {
+    top: 32px;
+  }
+
+  .daily-bottle {
+    width: 100%;
+    max-width: 572px;
+  }
+
+  .daily-actions {
+    grid-template-columns: 1fr 178px;
+    margin-top: 34px;
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "Tracker of Water",
+    "slug": "water-tracker",
+    "scheme": "watertracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.watertracker.app"
+    },
+    "android": {
+      "package": "com.watertracker.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#ecf2ff",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Tracker of Water uses your photo as a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#ffffff",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1c1d26"
+          }
+        }
+      ],
+      "expo-status-bar"
+    ]
+  }
+}

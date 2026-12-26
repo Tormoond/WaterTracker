@@ -1,0 +1,48 @@
+# Що не надсилати на збірку APK. EAS читає цей файл замість усіх .gitignore,
+# тому тут і їхній вміст
+
+# Застосунку не потрібне
+/server
+/src
+/.github
+/render.yaml
+
+# З .gitignore
+node_modules
+dist
+dist-demo
+dist-ssr
+*.local
+*.log
+.env
+server/.data
+server/.mongodb
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+MAIN
+
+# З app/.gitignore
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+.DS_Store
+*.pem
+.env*.local
+*.tsbuildinfo
+/app/ios
+/app/android

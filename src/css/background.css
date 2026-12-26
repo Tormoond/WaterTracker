@@ -1,0 +1,27 @@
+.background {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background-bubbles {
+  position: absolute;
+  top: 108px;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .background-bubbles {
+    top: 90px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .background-bubbles {
+    top: 109px;
+  }
+}

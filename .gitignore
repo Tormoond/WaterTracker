@@ -1,0 +1,18 @@
+node_modules
+dist
+dist-demo
+dist-ssr
+*.local
+*.log
+.env
+
+# Локальна база для розробки
+server/.data
+server/.mongodb
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Макети з Figma (PDF) — потрібні лише для розробки
+MAIN

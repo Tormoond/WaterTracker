@@ -1,0 +1,42 @@
+<section class="daily" aria-labelledby="daily-title">
+  <h1 class="visually-hidden">Water tracker</h1>
+  <div class="daily-norma">
+    <h2 class="daily-norma-title" id="daily-title">My daily norma</h2>
+    <p class="daily-norma-row">
+      <span class="daily-norma-value js-daily-norma"></span>
+      <button class="daily-norma-edit" type="button" data-modal-open="norma">
+        Edit<span class="visually-hidden"> daily norma</span>
+      </button>
+    </p>
+  </div>
+  <svg class="daily-bottle" viewBox="0 0 574 548" aria-hidden="true">
+    <use href="./img/decor.svg#bottle"></use>
+  </svg>
+  <div class="daily-actions">
+    <div class="progress js-progress">
+      <h3 class="progress-title" id="progress-title">Today</h3>
+      <div
+        class="progress-track js-progress-bar"
+        role="progressbar"
+        aria-labelledby="progress-title"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span class="progress-fill"></span>
+        <span class="progress-thumb"></span>
+      </div>
+      <div class="progress-scale" aria-hidden="true">
+        <span class="progress-mark is-start">0%</span>
+        <span class="progress-mark is-current js-progress-value">0%</span>
+        <span class="progress-mark is-end">100%</span>
+      </div>
+    </div>
+    <button class="button daily-button js-add-water" type="button">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="./img/icons.svg#icon-plus-circle"></use>
+      </svg>
+      Add Water
+    </button>
+  </div>
+</section>

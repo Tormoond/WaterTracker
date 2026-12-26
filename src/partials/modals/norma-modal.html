@@ -1,0 +1,54 @@
+<dialog class="modal norma-modal" data-modal="norma" aria-labelledby="norma-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="norma-modal-title">My daily norma</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="./img/icons.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <form class="js-norma-form" novalidate>
+    <dl class="norma-formulas">
+      <div class="norma-formula">
+        <dt>For girl:</dt>
+        <dd>V=(M*0,03) + (T*0,4)</dd>
+      </div>
+      <div class="norma-formula">
+        <dt>For man:</dt>
+        <dd>V=(M*0,04) + (T*0,6)</dd>
+      </div>
+    </dl>
+    <p class="norma-note">
+      <span>*</span> V is the volume of the water norm in liters per day, M is your
+      body weight, T is the time of active sports, or another type of activity
+      commensurate in terms of loads (in the absence of these, you must set 0)
+    </p>
+    <fieldset class="radio-group">
+      <legend class="modal-subtitle">Calculate your rate:</legend>
+      <label class="radio"><input type="radio" name="gender" value="woman" checked /> For woman</label>
+      <label class="radio"><input type="radio" name="gender" value="man" /> For man</label>
+    </fieldset>
+    <div class="field">
+      <label class="modal-text" for="norma-weight">Your weight in kilograms:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-weight" name="weight" autocomplete="off" aria-describedby="norma-weight-error" />
+      <p class="field-error" id="norma-weight-error" data-error-for="weight"></p>
+    </div>
+    <div class="field">
+      <label class="modal-text" for="norma-hours">The time of active participation in sports or other activities with a high physical load in hours:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-hours" name="hours" autocomplete="off" aria-describedby="norma-hours-error" />
+      <p class="field-error" id="norma-hours-error" data-error-for="hours"></p>
+    </div>
+    <p class="norma-result">
+      <span>The required amount of water in liters per day:</span>
+      <output class="js-norma-result"></output>
+    </p>
+    <div class="field">
+      <label class="modal-subtitle" for="norma-value">Write down how much water you will drink:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-value" name="norma" autocomplete="off" aria-describedby="norma-value-error" />
+      <p class="field-error" id="norma-value-error" data-error-for="norma"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="button modal-button" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>

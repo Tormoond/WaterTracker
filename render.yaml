@@ -1,0 +1,32 @@
+# Налаштування хостингу Render: сервер разом із сайтом.
+# Render Dashboard → New → Blueprint → вибрати репозиторій
+services:
+  - type: web
+    name: water-tracker
+    runtime: node
+    plan: free
+    region: frankfurt
+    # --ignore-scripts: інакше завантажиться локальна MongoDB, потрібна лише
+    # для розробки
+    buildCommand:
+      npm ci --include=dev --ignore-scripts && npm ci --prefix server --omit=dev
+      && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    buildFilter:
+      ignoredPaths: # зміни в застосунку не перезбирають сервер
+        - app/**
+        - '**/*.md'
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.3
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: '1'
+      # sync: false — Render запитає значення сам, у файл їх не пишемо
+      - key: MONGODB_URI
+        sync: false
+      # Пошта для скидання пароля, приклад — у server/.env.example.
+      # Без неї скидання вимкнене. Додаються в Dashboard → Environment:
+      # SMTP_URL, MAIL_FROM

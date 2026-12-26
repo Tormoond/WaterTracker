@@ -1,0 +1,25 @@
+<section class="month js-month" aria-labelledby="month-title">
+  <div class="month-head">
+    <h2 class="panel-title" id="month-title">Month</h2>
+    <div class="month-switch">
+      <button class="month-arrow js-month-prev" type="button" aria-label="Previous month">
+        <svg width="14" height="14" aria-hidden="true">
+          <use href="./img/icons.svg#icon-chevron-left"></use>
+        </svg>
+      </button>
+      <span class="month-label js-month-label" aria-live="polite"></span>
+      <button class="month-arrow js-month-next" type="button" aria-label="Next month">
+        <svg width="14" height="14" aria-hidden="true">
+          <use href="./img/icons.svg#icon-chevron-right"></use>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <ul class="month-list js-month-list"></ul>
+  <div class="month-info js-month-info" role="status" hidden>
+    <p class="month-info-date js-info-date"></p>
+    <p>Daily norma: <b class="js-info-norma"></b></p>
+    <p>Fulfillment of the daily norm: <b class="js-info-percent"></b></p>
+    <p>How many servings of water: <b class="js-info-servings"></b></p>
+  </div>
+</section>

@@ -1,0 +1,106 @@
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 18px;
+  line-height: 1.33;
+}
+
+.field-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  font-size: 16px;
+  color: var(--accent);
+  background-color: var(--background);
+  transition: border-color var(--transition);
+}
+
+.field-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.field-password {
+  position: relative;
+}
+
+.field-password .field-input {
+  padding-right: 44px;
+}
+
+.field-input::-ms-reveal {
+  display: none;
+}
+
+.field-eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 44px;
+  color: var(--accent);
+}
+
+.field-eye-on,
+.field-eye[aria-pressed='true'] .field-eye-off {
+  display: none;
+}
+
+.field-eye[aria-pressed='true'] .field-eye-on {
+  display: block;
+}
+
+.field-error {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.29;
+  color: var(--danger);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.radio input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.radio input:checked {
+  background: radial-gradient(circle, var(--accent) 3px, transparent 3.5px);
+}

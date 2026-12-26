@@ -1,0 +1,109 @@
+.today-list {
+  max-height: 200px;
+  margin-top: 12px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent-soft) transparent;
+}
+
+.today-empty {
+  padding: 12px 0;
+  color: var(--note);
+}
+
+.today-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  margin-right: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.today-item-icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+}
+
+.today-item-amount {
+  min-width: 60px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.today-item-time {
+  font-size: 12px;
+  line-height: 2;
+}
+
+.today-item-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* Зона натискання 28px, а сама іконка — 16px, як у макеті */
+.today-item-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-bottom: 1px solid transparent;
+  color: var(--muted);
+  transition: border-color var(--transition);
+}
+
+.today-item-button.is-delete {
+  color: var(--danger);
+}
+
+.today-item-button:hover {
+  border-color: currentColor;
+}
+
+.today-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  transition: color var(--transition);
+}
+
+.today-add:hover {
+  color: var(--warning);
+}
+
+@media (min-width: 768px) {
+  .today-list {
+    max-height: 180px;
+  }
+
+  .today-item {
+    gap: 14px;
+    height: 60px;
+  }
+
+  .today-item-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .today-item-actions {
+    gap: 6px;
+  }
+
+  .today-add {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .today {
+    min-height: 260px;
+  }
+}

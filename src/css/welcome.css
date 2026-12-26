@@ -1,0 +1,201 @@
+.welcome-section {
+  flex-grow: 1;
+  overflow-x: clip; /* пляшка на планшеті виходить за край екрана */
+}
+
+.welcome-waves {
+  position: absolute;
+  inset: 0;
+  z-index: -3; /* під бульбашками з background.css */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-waves svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 952px;
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.welcome-text {
+  margin-top: 16px;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.welcome-subtitle {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.welcome-intro .welcome-subtitle {
+  margin-top: 24px;
+}
+
+.welcome-benefits {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.welcome-benefit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome-benefit-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+}
+
+.welcome-button {
+  margin-top: 24px;
+}
+
+.welcome-reasons {
+  margin-top: 40px;
+  padding: 24px 16px;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.welcome-reasons-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.welcome-reason {
+  position: relative;
+  padding-left: 16px;
+}
+
+.welcome-reason::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.welcome-bottle {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .welcome-section {
+    padding-bottom: 50px;
+  }
+
+  .welcome-container {
+    position: relative;
+  }
+
+  .welcome-waves svg {
+    height: 800px;
+  }
+
+  .welcome-title {
+    font-size: 36px;
+    line-height: 42px;
+  }
+
+  .welcome-text {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .welcome-benefits {
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+  }
+
+  .welcome-benefit-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .welcome-button {
+    width: 336px;
+  }
+
+  .welcome-reasons {
+    width: 494px;
+    margin-top: 60px;
+    padding: 32px 24px;
+  }
+
+  .welcome-bottle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    display: block;
+    width: 403px;
+    transform: translateX(82px);
+  }
+}
+
+@media (min-width: 900px) {
+  .welcome-bottle {
+    transform: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .welcome-section {
+    padding: 80px 0 30px;
+  }
+
+  .welcome-container {
+    display: grid;
+    grid-template-columns: 494px 494px;
+    justify-content: center;
+    align-content: start;
+    gap: 26px;
+    min-height: 618px;
+  }
+
+  .welcome-waves svg {
+    height: 432px;
+  }
+
+  .welcome-intro .welcome-subtitle {
+    margin-top: 24px;
+  }
+
+  .welcome-benefits {
+    grid-template-columns: auto;
+    justify-content: start;
+  }
+
+  .welcome-button {
+    width: 384px;
+  }
+
+  .welcome-reasons {
+    align-self: start;
+    margin-top: 34px;
+  }
+
+  .welcome-bottle {
+    right: 12px;
+    width: 291px;
+  }
+}

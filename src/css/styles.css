@@ -1,0 +1,31 @@
+/* 1. Утиліти: змінні, шрифти, допоміжні класи */
+@import url('./utils/variables.css');
+@import url('./utils/visually-hidden.css');
+@import url('./utils/font.css');
+
+/* 2. Скидання стилів */
+@import url('modern-normalize/modern-normalize.css');
+@import url('./base/reset.css');
+
+/* 3. Базові спільні стилі */
+@import url('./base/common.css');
+@import url('./base/container.css');
+@import url('./base/section.css');
+@import url('./base/button.css');
+@import url('./base/field.css');
+@import url('./base/modal.css');
+
+/* 4. Секції — у тому ж порядку, що й на сторінках */
+@import url('./background.css');
+@import url('./header.css');
+@import url('./welcome.css');
+@import url('./auth.css');
+@import url('./tracker.css');
+@import url('./daily.css');
+@import url('./today.css');
+@import url('./month.css');
+
+/* 5. Модальні вікна */
+@import url('./modals/water-modal.css');
+@import url('./modals/norma-modal.css');
+@import url('./modals/setting-modal.css');

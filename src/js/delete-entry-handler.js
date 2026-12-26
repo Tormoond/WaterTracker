@@ -1,0 +1,22 @@
+import { deleteEntry } from './api';
+import { emit, WATER_CHANGED } from './events';
+import { closeModal, openModal } from './modal';
+import { notifyError } from './notification';
+
+const confirmRef = document.querySelector('.js-delete-confirm');
+let deletedId = null;
+
+export const openDeleteModal = id => {
+  deletedId = id;
+  openModal('delete');
+};
+
+confirmRef?.addEventListener('click', async () => {
+  try {
+    await deleteEntry(deletedId);
+    closeModal('delete');
+    emit(WATER_CHANGED);
+  } catch (error) {
+    notifyError(error);
+  }
+});

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <load src="partials/head.html" title="My water | Tracker of Water" description="Your water intake for today and for the month." />
+  </head>
+  <body data-page="user">
+    <load src="partials/background.html" />
+    <load src="partials/header-user.html" />
+    <main class="section tracker-section">
+      <div class="container tracker-container">
+        <load src="partials/daily.html" />
+        <div class="tracker-panel">
+          <load src="partials/today.html" />
+          <load src="partials/month.html" />
+        </div>
+      </div>
+    </main>
+
+    <load src="partials/modals/water-modal.html" />
+    <load src="partials/modals/norma-modal.html" />
+    <load src="partials/modals/setting-modal.html" />
+    <load src="partials/modals/delete-modal.html" />
+    <load src="partials/modals/logout-modal.html" />
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

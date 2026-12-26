@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Your water intake for today and for the month." />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" type="image/svg+xml" href="/WaterTracker/assets/favicon-99882ade.svg" />
+<title>My water | Tracker of Water</title>
+<script src="/WaterTracker/theme-init.js"></script>
+
+
+    <script type="module" crossorigin src="/WaterTracker/assets/main-884097ab.js"></script>
+    <link rel="stylesheet" href="/WaterTracker/assets/main-0b7136f1.css">
+  </head>
+  <body data-page="user">
+    <div class="background" aria-hidden="true">
+  <svg class="background-bubbles for-mobile" viewBox="0 0 320 844">
+    <use href="/WaterTracker/assets/decor-2bbb8da1.svg#bubbles-mobile"></use>
+  </svg>
+  <svg class="background-bubbles for-tablet" viewBox="0 0 768 1280">
+    <use href="/WaterTracker/assets/decor-2bbb8da1.svg#bubbles-tablet"></use>
+  </svg>
+  <svg class="background-bubbles for-desktop" viewBox="0 0 1404 582">
+    <use href="/WaterTracker/assets/decor-2bbb8da1.svg#bubbles-desktop"></use>
+  </svg>
+</div>
+
+    <header class="header">
+  <div class="container header-container">
+    <a class="logo" href="./index.html" aria-label="Tracker of water, home page">
+  <svg class="logo-icon" width="40" height="50" aria-hidden="true">
+    <use href="/WaterTracker/assets/icons-50b8dfe4.svg#logo"></use>
+  </svg>
+  <span class="logo-text">Tracker<br />of water</span>
+</a>
+
+    <div class="header-actions">
+      <button
+  class="theme-toggle js-theme-toggle"
+  type="button"
+  aria-label="Dark theme"
+  aria-pressed="false"
+>
+  <svg class="theme-toggle-moon" width="24" height="24" aria-hidden="true">
+    <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-moon"></use>
+  </svg>
+  <svg class="theme-toggle-sun" width="24" height="24" aria-hidden="true">
+    <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-sun"></use>
+  </svg>
+</button>
+
+      <div class="user-menu js-user-menu">
+        <button
+          class="user-menu-toggle js-user-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="user-menu-list"
+        >
+          <span class="user-menu-name js-user-name"></span>
+          <span class="avatar js-user-avatar" aria-hidden="true"></span>
+          <svg class="user-menu-arrow" width="16" height="16" aria-hidden="true">
+            <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-chevron-down"></use>
+          </svg>
+        </button>
+        <ul class="user-menu-list js-user-menu-list" id="user-menu-list" hidden>
+          <li>
+            <button class="user-menu-link" type="button" data-modal-open="setting">
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-settings"></use>
+              </svg>
+              Setting
+            </button>
+          </li>
+          <li>
+            <button class="user-menu-link" type="button" data-modal-open="logout">
+              <svg width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-logout"></use>
+              </svg>
+              Log out
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</header>
+
+    <main class="section tracker-section">
+      <div class="container tracker-container">
+        <section class="daily" aria-labelledby="daily-title">
+  <h1 class="visually-hidden">Water tracker</h1>
+  <div class="daily-norma">
+    <h2 class="daily-norma-title" id="daily-title">My daily norma</h2>
+    <p class="daily-norma-row">
+      <span class="daily-norma-value js-daily-norma"></span>
+      <button class="daily-norma-edit" type="button" data-modal-open="norma">
+        Edit<span class="visually-hidden"> daily norma</span>
+      </button>
+    </p>
+  </div>
+  <svg class="daily-bottle" viewBox="0 0 574 548" aria-hidden="true">
+    <use href="/WaterTracker/assets/decor-2bbb8da1.svg#bottle"></use>
+  </svg>
+  <div class="daily-actions">
+    <div class="progress js-progress">
+      <h3 class="progress-title" id="progress-title">Today</h3>
+      <div
+        class="progress-track js-progress-bar"
+        role="progressbar"
+        aria-labelledby="progress-title"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+      >
+        <span class="progress-fill"></span>
+        <span class="progress-thumb"></span>
+      </div>
+      <div class="progress-scale" aria-hidden="true">
+        <span class="progress-mark is-start">0%</span>
+        <span class="progress-mark is-current js-progress-value">0%</span>
+        <span class="progress-mark is-end">100%</span>
+      </div>
+    </div>
+    <button class="button daily-button js-add-water" type="button">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-plus-circle"></use>
+      </svg>
+      Add Water
+    </button>
+  </div>
+</section>
+
+        <div class="tracker-panel">
+          <section class="today" aria-labelledby="today-title">
+  <h2 class="panel-title" id="today-title">Today</h2>
+  <ul class="today-list js-today-list"></ul>
+  <button class="today-add js-add-water" type="button">
+    <svg width="24" height="24" aria-hidden="true">
+      <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-plus"></use>
+    </svg>
+    Add water
+  </button>
+</section>
+
+          <section class="month js-month" aria-labelledby="month-title">
+  <div class="month-head">
+    <h2 class="panel-title" id="month-title">Month</h2>
+    <div class="month-switch">
+      <button class="month-arrow js-month-prev" type="button" aria-label="Previous month">
+        <svg width="14" height="14" aria-hidden="true">
+          <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-chevron-left"></use>
+        </svg>
+      </button>
+      <span class="month-label js-month-label" aria-live="polite"></span>
+      <button class="month-arrow js-month-next" type="button" aria-label="Next month">
+        <svg width="14" height="14" aria-hidden="true">
+          <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-chevron-right"></use>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <ul class="month-list js-month-list"></ul>
+  <div class="month-info js-month-info" role="status" hidden>
+    <p class="month-info-date js-info-date"></p>
+    <p>Daily norma: <b class="js-info-norma"></b></p>
+    <p>Fulfillment of the daily norm: <b class="js-info-percent"></b></p>
+    <p>How many servings of water: <b class="js-info-servings"></b></p>
+  </div>
+</section>
+
+        </div>
+      </div>
+    </main>
+
+    <dialog class="modal water-modal" data-modal="water" aria-labelledby="water-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="water-modal-title">Add water</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <form class="js-water-form" novalidate>
+    <div class="water-modal-preview js-water-preview" hidden>
+      <svg width="36" height="36" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-glass"></use>
+      </svg>
+      <span class="water-modal-amount js-preview-amount"></span>
+      <span class="water-modal-time js-preview-time"></span>
+    </div>
+    <h3 class="modal-subtitle js-water-subtitle">Choose a value:</h3>
+    <p class="modal-text">Amount of water:</p>
+    <div class="counter">
+      <button class="counter-button js-water-minus" type="button" aria-label="Less by 50 ml">
+        <svg width="24" height="24" aria-hidden="true">
+          <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-minus"></use>
+        </svg>
+      </button>
+      <output class="counter-value js-water-output"></output>
+      <button class="counter-button js-water-plus" type="button" aria-label="More by 50 ml">
+        <svg width="24" height="24" aria-hidden="true">
+          <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-plus"></use>
+        </svg>
+      </button>
+    </div>
+    <div class="field">
+      <label class="modal-text" for="water-time">Recording time:</label>
+      <input class="field-input" type="time" id="water-time" name="time" aria-describedby="water-time-error" />
+      <p class="field-error" id="water-time-error" data-error-for="time"></p>
+    </div>
+    <div class="field">
+      <label class="modal-subtitle" for="water-amount">Enter the value of the water used:</label>
+      <input class="field-input" type="text" inputmode="numeric" id="water-amount" name="amount" autocomplete="off" aria-describedby="water-amount-error" />
+      <p class="field-error" id="water-amount-error" data-error-for="amount"></p>
+    </div>
+    <div class="modal-actions">
+      <span class="water-modal-total js-water-output"></span>
+      <button class="button modal-button" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+    <dialog class="modal norma-modal" data-modal="norma" aria-labelledby="norma-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="norma-modal-title">My daily norma</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <form class="js-norma-form" novalidate>
+    <dl class="norma-formulas">
+      <div class="norma-formula">
+        <dt>For girl:</dt>
+        <dd>V=(M*0,03) + (T*0,4)</dd>
+      </div>
+      <div class="norma-formula">
+        <dt>For man:</dt>
+        <dd>V=(M*0,04) + (T*0,6)</dd>
+      </div>
+    </dl>
+    <p class="norma-note">
+      <span>*</span> V is the volume of the water norm in liters per day, M is your
+      body weight, T is the time of active sports, or another type of activity
+      commensurate in terms of loads (in the absence of these, you must set 0)
+    </p>
+    <fieldset class="radio-group">
+      <legend class="modal-subtitle">Calculate your rate:</legend>
+      <label class="radio"><input type="radio" name="gender" value="woman" checked /> For woman</label>
+      <label class="radio"><input type="radio" name="gender" value="man" /> For man</label>
+    </fieldset>
+    <div class="field">
+      <label class="modal-text" for="norma-weight">Your weight in kilograms:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-weight" name="weight" autocomplete="off" aria-describedby="norma-weight-error" />
+      <p class="field-error" id="norma-weight-error" data-error-for="weight"></p>
+    </div>
+    <div class="field">
+      <label class="modal-text" for="norma-hours">The time of active participation in sports or other activities with a high physical load in hours:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-hours" name="hours" autocomplete="off" aria-describedby="norma-hours-error" />
+      <p class="field-error" id="norma-hours-error" data-error-for="hours"></p>
+    </div>
+    <p class="norma-result">
+      <span>The required amount of water in liters per day:</span>
+      <output class="js-norma-result"></output>
+    </p>
+    <div class="field">
+      <label class="modal-subtitle" for="norma-value">Write down how much water you will drink:</label>
+      <input class="field-input" type="text" inputmode="decimal" id="norma-value" name="norma" autocomplete="off" aria-describedby="norma-value-error" />
+      <p class="field-error" id="norma-value-error" data-error-for="norma"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="button modal-button" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+    <dialog class="modal setting-modal" data-modal="setting" aria-labelledby="setting-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="setting-modal-title">Setting</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <form class="js-setting-form" novalidate>
+    <h3 class="modal-subtitle">Your photo</h3>
+    <div class="setting-photo">
+      <span class="avatar is-large js-setting-avatar" aria-hidden="true"></span>
+      <label class="setting-upload">
+        <input class="visually-hidden js-setting-photo" type="file" accept="image/*" />
+        <svg width="16" height="16" aria-hidden="true">
+          <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-upload"></use>
+        </svg>
+        Upload a photo
+      </label>
+    </div>
+    <p class="field-error" data-error-for="avatar"></p>
+    <div class="setting-columns">
+      <div class="setting-profile">
+        <fieldset class="radio-group">
+          <legend class="modal-subtitle">Your gender identity</legend>
+          <label class="radio"><input type="radio" name="gender" value="woman" /> Woman</label>
+          <label class="radio"><input type="radio" name="gender" value="man" /> Man</label>
+        </fieldset>
+        <div class="field">
+          <label class="modal-subtitle" for="setting-name">Your name</label>
+          <input class="field-input" type="text" id="setting-name" name="name" maxlength="32" autocomplete="name" aria-describedby="setting-name-error" />
+          <p class="field-error" id="setting-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field">
+          <label class="modal-subtitle" for="setting-email">E-mail</label>
+          <input class="field-input" type="email" id="setting-email" name="email" autocomplete="email" aria-describedby="setting-email-error" />
+          <p class="field-error" id="setting-email-error" data-error-for="email"></p>
+        </div>
+      </div>
+      <div class="setting-password">
+        <h3 class="modal-subtitle">Password</h3>
+        <div class="field">
+          <label class="modal-text" for="setting-old-password">Outdated password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-old-password"
+              name="oldPassword"
+              placeholder="Password"
+              autocomplete="current-password"
+              aria-describedby="setting-old-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-old-password-error" data-error-for="oldPassword"></p>
+        </div>
+        <div class="field">
+          <label class="modal-text" for="setting-new-password">New Password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-new-password"
+              name="newPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+              aria-describedby="setting-new-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-new-password-error" data-error-for="newPassword"></p>
+        </div>
+        <div class="field">
+          <label class="modal-text" for="setting-repeat-password">Repeat new password:</label>
+          <div class="field-password">
+            <input
+              class="field-input"
+              type="password"
+              id="setting-repeat-password"
+              name="repeatPassword"
+              placeholder="Password"
+              autocomplete="new-password"
+              aria-describedby="setting-repeat-password-error"
+            />
+            <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+              <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye-slash"></use>
+              </svg>
+              <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
+                <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-eye"></use>
+              </svg>
+            </button>
+          </div>
+          <p class="field-error" id="setting-repeat-password-error" data-error-for="repeatPassword"></p>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="button modal-button" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+    <dialog class="modal delete-modal" data-modal="delete" aria-labelledby="delete-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="delete-modal-title">Delete entry</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <p class="modal-subtitle">Are you sure you want to delete the entry?</p>
+  <div class="modal-actions">
+    <button class="button is-danger modal-button js-delete-confirm" type="button">Delete</button>
+    <button class="button is-secondary modal-button" type="button" data-modal-close>Cancel</button>
+  </div>
+</dialog>
+
+    <dialog class="modal logout-modal" data-modal="logout" aria-labelledby="logout-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="logout-modal-title">Log out</h2>
+    <button class="modal-close" type="button" data-modal-close aria-label="Close">
+      <svg width="24" height="24" aria-hidden="true">
+        <use href="/WaterTracker/assets/icons-50b8dfe4.svg#icon-close"></use>
+      </svg>
+    </button>
+  </div>
+  <p class="modal-subtitle">Do you really want to leave?</p>
+  <div class="modal-actions">
+    <button class="button is-danger modal-button js-logout-confirm" type="button">Log out</button>
+    <button class="button is-secondary modal-button" type="button" data-modal-close>Cancel</button>
+  </div>
+</dialog>
+
+
+    
+  </body>
+</html>

@@ -47,6 +47,16 @@
         }
       ],
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "03f4fc13-4fba-4c5e-b1e3-b84e54ddd058"
+      }
+    }
   }
 }

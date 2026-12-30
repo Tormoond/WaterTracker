@@ -3,10 +3,10 @@
 .bottle {
   position: relative;
   z-index: 1; /* пляшка й краплі вилітають за межі свого місця */
-  width: min(240px, 27vh);
-  min-width: 150px;
+  width: var(--bottle);
   height: auto;
-  margin: 4px auto 12px;
+  margin: 4px auto 0;
+  padding-bottom: 12px;
   overflow: visible;
   pointer-events: none;
   visibility: hidden; /* до падіння її на екрані немає */
@@ -102,10 +102,4 @@
 
 .bottle-drops circle {
   opacity: 0;
-}
-
-@media (min-width: 768px) {
-  .bottle {
-    width: min(420px, 44vh);
-  }
 }

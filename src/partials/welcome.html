@@ -1,13 +1,13 @@
 <section class="section welcome-section" id="welcome">
-  <div class="welcome-waves" aria-hidden="true">
-    <svg class="for-mobile"><use href="./img/decor.svg#waves-mobile"></use></svg>
-    <svg class="for-tablet"><use href="./img/decor.svg#waves-tablet"></use></svg>
-    <svg class="for-desktop"><use href="./img/decor.svg#waves-desktop"></use></svg>
-  </div>
   <div class="container welcome-container">
+    <div class="still-hero welcome-hero is-full">
+      <load src="partials/scene.html" />
+      <load src="partials/bottle.html" class="still-bottle" />
+    </div>
     <div class="welcome-intro">
       <h1 class="welcome-title">Water consumption tracker</h1>
       <p class="welcome-text">Record the water you drink and reach your norma every day</p>
+      <a class="button welcome-button" href="./signup.html">Try tracker</a>
       <ul class="welcome-benefits">
         <li class="welcome-benefit">
           <svg class="welcome-benefit-icon" aria-hidden="true">
@@ -28,7 +28,6 @@
           Set your own daily norma
         </li>
       </ul>
-      <a class="button welcome-button" href="./signup.html">Try tracker</a>
     </div>
     <div class="card welcome-reasons">
       <h2 class="welcome-subtitle">Why drink water</h2>
@@ -46,6 +45,5 @@
         </li>
       </ul>
     </div>
-    <load src="partials/bottle.html" class="welcome-bottle" />
   </div>
 </section>

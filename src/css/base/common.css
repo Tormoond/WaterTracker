@@ -25,11 +25,6 @@ main {
   outline-offset: 2px;
 }
 
-.for-tablet,
-.for-desktop {
-  display: none;
-}
-
 .avatar {
   flex-shrink: 0;
   display: flex;
@@ -103,26 +98,6 @@ main {
   .notification-action:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
-  }
-}
-
-@media (min-width: 768px) {
-  .for-mobile {
-    display: none;
-  }
-
-  .for-tablet {
-    display: block;
-  }
-}
-
-@media (min-width: 1280px) {
-  .for-tablet {
-    display: none;
-  }
-
-  .for-desktop {
-    display: block;
   }
 }
 

@@ -2,25 +2,27 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
+  padding-bottom: 0;
 }
 
 .auth-container {
-  position: relative;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
+  gap: 24px;
 }
 
 .auth-form {
   display: grid;
   gap: 20px;
+  align-content: start;
 }
 
 .auth-title {
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 34px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
 }
 
 .auth-forgot {
@@ -48,50 +50,60 @@
   overflow-wrap: anywhere;
 }
 
-.auth-bottle {
+/* На телефоні пляшка стоїть унизу, а небо переходить у тло сторінки */
+.auth-hero {
+  --bottle: 200px;
+
   order: 1;
-  width: 218px;
-  height: auto;
-  margin: auto auto 0;
+  flex-grow: 1;
+  min-height: 250px;
+}
+
+.auth-hero .scene {
+  inset: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 0
+    calc(-1 * max(20px, env(safe-area-inset-left)));
+  background-image: linear-gradient(var(--background), var(--sky-low));
 }
 
 @media (min-width: 768px) {
-  .auth-form {
-    width: 336px;
-  }
-
-  .auth-bottle {
-    position: absolute;
-    right: 3px;
-    bottom: 0;
-    z-index: -1;
-    width: 572px;
+  .auth-section {
+    padding: 24px 0 32px;
   }
 
   .auth-container {
-    min-height: 600px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    align-items: center;
+  }
+
+  .auth-form {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .auth-hero {
+    --bottle: 300px;
+    --scene-water: var(--sea);
+
+    order: 0;
+    align-self: stretch;
+    min-height: 640px;
+    padding-bottom: 40px;
+  }
+
+  .auth-hero .scene {
+    --horizon: calc(var(--bottle) * 0.24 + 40px);
+
+    inset: 0;
+    border-radius: var(--radius-card);
+    background-image: linear-gradient(var(--sky), var(--sky-low) 85%);
   }
 }
 
 @media (min-width: 1280px) {
-  .auth-section {
-    padding: 48px 0 40px;
-  }
-
-  .auth-container {
-    justify-content: center;
-    min-height: 640px;
-  }
-
-  .auth-form {
-    width: 384px;
-    margin-left: 728px;
-    margin-bottom: 80px;
-  }
-
-  .auth-bottle {
-    right: auto;
-    left: -28px;
-    width: 712px;
+  .auth-hero {
+    --bottle: 440px;
   }
 }

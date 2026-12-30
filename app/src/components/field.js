@@ -1,30 +1,30 @@
 import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 import { useStyles, useTheme } from '../context/theme-context';
-import { CURVE, RADIUS, TAP } from '../theme';
+import { CURVE, FONT, RADIUS, TAP } from '../theme';
 import { AppText } from './app-text';
 import { IconButton } from './button';
 
 const createStyles = colors => ({
   input: {
-    minHeight: 50,
-    paddingHorizontal: 14,
+    minHeight: 54,
+    paddingHorizontal: 16,
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: RADIUS.control,
     ...CURVE,
-    fontFamily: 'Roboto_400Regular',
+    fontFamily: FONT[400],
     fontSize: 16,
     color: colors.main,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     // рамку браузера прибираємо: у нас своя
     ...(Platform.OS === 'web' && { outlineStyle: 'none' }),
   },
-  secure: { paddingRight: TAP + 4 },
+  secure: { paddingRight: TAP + 6 },
   focused: { borderColor: colors.accent },
   invalid: { borderColor: colors.danger },
-  eye: { position: 'absolute', top: 3, right: 3 },
+  eye: { position: 'absolute', top: 5, right: 5 },
 });
 
 export const ErrorText = ({ children, style }) =>

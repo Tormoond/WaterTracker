@@ -4,7 +4,8 @@ import { useTheme } from '../context/theme-context';
 
 const STROKE = 3;
 
-// Кільце, заповнене на percent. 100% — оранжеве коло з білим краєм
+// Кільце на синій картці календаря, заповнене на percent.
+// 100% — сонце: оранжеве коло з білим краєм
 export const ProgressRing = ({ size, percent }) => {
   const { colors } = useTheme();
   const center = size / 2;
@@ -18,7 +19,7 @@ export const ProgressRing = ({ size, percent }) => {
           borderRadius: center,
           borderColor: colors.doneBorder,
           backgroundColor: colors.done,
-          boxShadow: '0 1px 4px rgba(35, 60, 130, 0.35)',
+          boxShadow: `0 1px 4px ${colors.doneShadow}`,
         }}
       />
     );
@@ -34,11 +35,11 @@ export const ProgressRing = ({ size, percent }) => {
   };
   return (
     <Svg width={size} height={size}>
-      <Circle {...circle} stroke={colors.border} />
+      <Circle {...circle} stroke={colors.deepLine} />
       {percent > 0 && (
         <Circle
           {...circle}
-          stroke={colors.accent}
+          stroke={colors.onDeep}
           strokeLinecap="round"
           strokeDasharray={`${(length * percent) / 100} ${length}`}
           transform={`rotate(-90 ${center} ${center})`}

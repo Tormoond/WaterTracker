@@ -19,8 +19,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 60px;
-  padding-left: 16px;
+  min-height: 64px;
+  padding-left: 12px;
   text-align: left;
   transition: background-color var(--transition);
 }
@@ -32,11 +32,15 @@
 
 .entries-icon {
   flex-shrink: 0;
+  box-sizing: content-box;
+  padding: 8px;
+  border-radius: 50%;
   color: var(--accent);
+  background-color: var(--well);
 }
 
 .entries-amount {
-  min-width: 72px;
+  min-width: 76px;
   font-size: 18px;
   font-weight: 500;
 }
@@ -67,7 +71,7 @@
 /* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
 @media (hover: hover) {
   .entries-link:hover {
-    background-color: var(--border);
+    background-color: var(--well);
   }
 
   .entries-delete:hover {

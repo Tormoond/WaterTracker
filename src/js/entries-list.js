@@ -1,6 +1,6 @@
 import { createIcon } from './create-icon';
 import { openDeleteModal } from './delete-entry-handler';
-import { formatTime } from './format';
+import { formatTime, getVessel } from './format';
 import { openWaterModal } from './water-modal-handler';
 
 const createText = (tag, className, text) => {
@@ -29,7 +29,7 @@ const createItem = entry => {
     openWaterModal({ entry })
   );
   linkRef.append(
-    createIcon('icon-glass', 28, 'entries-icon'),
+    createIcon(getVessel(entry.amount), 24, 'entries-icon'),
     createText('span', 'entries-amount', `${entry.amount} ml`),
     createText('span', 'entries-time', time)
   );

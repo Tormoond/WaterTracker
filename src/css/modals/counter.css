@@ -49,7 +49,7 @@
 }
 
 .chip[aria-pressed='true'] {
-  color: var(--background);
+  color: var(--on-action);
   background-color: var(--action);
 }
 

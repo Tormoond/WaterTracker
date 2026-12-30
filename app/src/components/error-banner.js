@@ -10,7 +10,7 @@ const createStyles = colors => ({
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: RADIUS.control,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     ...CURVE,
   },
 });

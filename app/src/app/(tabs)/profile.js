@@ -29,7 +29,7 @@ const createStyles = colors => ({
     paddingHorizontal: 16,
   },
   line: { borderTopWidth: 1, borderTopColor: colors.border },
-  pressed: { backgroundColor: colors.border },
+  pressed: { backgroundColor: colors.well },
 });
 
 const Row = ({ icon, title, value, color = 'action', isFirst, onPress }) => {
@@ -72,7 +72,12 @@ export default function ProfileScreen() {
     <View style={{ flex: 1 }}>
       <TabScreen title="Profile">
         <View style={styles.person}>
-          <Avatar name={user.name} avatar={user.avatar} size={88} />
+          <Avatar
+            name={user.name}
+            avatar={user.avatar}
+            size={88}
+            color="surface"
+          />
           <AppText
             size={22}
             line={28}

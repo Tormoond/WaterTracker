@@ -1,11 +1,6 @@
 import { Text } from 'react-native';
 import { useTheme } from '../context/theme-context';
-
-const FONTS = {
-  400: 'Roboto_400Regular',
-  500: 'Roboto_500Medium',
-  700: 'Roboto_700Bold',
-};
+import { FONT } from '../theme';
 
 // color — назва кольору з theme.js. Системне збільшення шрифту працює,
 // але до 1.3, щоб не розвалювалися календар і кнопки
@@ -23,7 +18,7 @@ export const AppText = ({
       maxFontSizeMultiplier={1.3}
       style={[
         {
-          fontFamily: FONTS[weight],
+          fontFamily: FONT[weight],
           fontSize: size,
           lineHeight: line ?? Math.round(size * 1.25),
           color: colors[color],

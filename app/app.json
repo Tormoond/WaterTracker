@@ -14,7 +14,7 @@
     "android": {
       "package": "com.watertracker.app",
       "adaptiveIcon": {
-        "backgroundColor": "#ecf2ff",
+        "backgroundColor": "#e8f0ff",
         "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
@@ -38,10 +38,10 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#e8f0ff",
           "dark": {
             "image": "./assets/splash-icon.png",
-            "backgroundColor": "#1c1d26"
+            "backgroundColor": "#0f1530"
           }
         }
       ],

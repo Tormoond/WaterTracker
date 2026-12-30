@@ -42,6 +42,12 @@ export const formatDate = key => {
   return `${day} ${MONTHS[month - 1]}, ${year}`;
 };
 
+// Посудина на таку кількість води — назва значка
+export const getVessel = amount => {
+  if (amount <= 200) return 'glass-small';
+  return amount < 500 ? 'glass' : 'bottle';
+};
+
 // Date -> "Saturday, 5 December"
 export const formatToday = (date = new Date()) =>
   `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${getMonthName(date)}`;

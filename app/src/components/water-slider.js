@@ -3,16 +3,14 @@ import { PanResponder, Platform, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useStyles } from '../context/theme-context';
 
-const THUMB = 28;
-const TRACK = 10;
+const THUMB = 32;
+const TRACK = 16;
 const GRAB = 28; // наскільки повз бігунок може влучити палець
 
 const createStyles = colors => ({
-  // Висота під палець. Відступи з боків, щоб рух від самого краю
-  // не спрацював як системний жест «Назад»
+  // Висота під палець
   area: {
     height: 44,
-    marginHorizontal: 4,
     justifyContent: 'center',
     // у браузері горизонтальний рух наш, а вертикальний прокручує сторінку
     ...(Platform.OS === 'web' && { touchAction: 'pan-y', cursor: 'pointer' }),
@@ -33,20 +31,27 @@ const createStyles = colors => ({
     position: 'absolute',
     width: THUMB,
     height: THUMB,
-    borderWidth: 3,
+    borderWidth: 4,
     borderRadius: THUMB / 2,
     borderColor: colors.accent,
     backgroundColor: colors.thumb,
     pointerEvents: 'none',
   },
+  // норму виконано — той самий знак, що й у календарі
+  done: {
+    borderColor: colors.doneBorder,
+    backgroundColor: colors.done,
+    boxShadow: `0 1px 6px ${colors.doneShadow}`,
+  },
 });
 
 // position — shared value від 0 до 100, його змінює власник бігунка.
 // onDrag(percent) — під час руху, onDrop(percent) — палець відпустили,
-// onCancel — рух перервала система
+// onCancel — рух перервала система, isFull — норму виконано
 export const WaterSlider = ({
   position,
   percent,
+  isFull,
   isDisabled,
   onDrag,
   onDrop,
@@ -120,7 +125,9 @@ export const WaterSlider = ({
       <View style={styles.track}>
         <Animated.View style={[styles.fill, fillStyle]} />
       </View>
-      <Animated.View style={[styles.thumb, thumbStyle]} />
+      <Animated.View
+        style={[styles.thumb, isFull && styles.done, thumbStyle]}
+      />
     </View>
   );
 };

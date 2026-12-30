@@ -1,6 +1,6 @@
-import { Roboto_400Regular } from '@expo-google-fonts/roboto/400Regular';
-import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium';
-import { Roboto_700Bold } from '@expo-google-fonts/roboto/700Bold';
+import { Rubik_400Regular } from '@expo-google-fonts/rubik/400Regular';
+import { Rubik_500Medium } from '@expo-google-fonts/rubik/500Medium';
+import { Rubik_700Bold } from '@expo-google-fonts/rubik/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -47,9 +47,9 @@ const Screens = () => {
   const { name, colors, isReady } = useTheme();
   const { user, status, restore } = useAuth();
   const [areFontsLoaded, fontError] = useFonts({
-    Roboto_400Regular,
-    Roboto_500Medium,
-    Roboto_700Bold,
+    Rubik_400Regular,
+    Rubik_500Medium,
+    Rubik_700Bold,
   });
 
   const [isSlow, setIsSlow] = useState(false);

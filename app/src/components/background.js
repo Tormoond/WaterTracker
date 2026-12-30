@@ -6,38 +6,37 @@ import { useClock } from '../helpers/use-clock';
 
 // x — місце по ширині екрана; start — звідки починає (0 — низ, 1 — верх);
 // laps — скільки разів спливає за хвилину: дрібні повільніші, як у склянці
-const bubble = (x, size, color, start, laps, isRing = false) => ({
+const bubble = (x, size, start, laps, isRing = false) => ({
   x,
   size,
-  color,
   start,
   laps,
   isRing,
 });
 const BUBBLES = [
-  bubble(0.94, 50, 'decor', 0.93, 5, true),
-  bubble(0.08, 24, 'surface', 0.86, 4),
-  bubble(0.69, 16, 'surface', 0.8, 3),
-  bubble(0.86, 24, 'decor', 0.68, 4),
-  bubble(0.17, 32, 'decor', 0.52, 5, true),
-  bubble(0.93, 24, 'decor', 0.3, 4),
-  bubble(0.06, 38, 'accentSoft', 0.16, 5, true),
-  bubble(0.47, 26, 'decor', 0.03, 4),
-  bubble(0.84, 32, 'accentSoft', 0.06, 5, true),
+  bubble(0.94, 50, 0.93, 5, true),
+  bubble(0.08, 24, 0.86, 4),
+  bubble(0.69, 16, 0.8, 3),
+  bubble(0.86, 24, 0.68, 4),
+  bubble(0.17, 32, 0.52, 5, true),
+  bubble(0.93, 24, 0.3, 4),
+  bubble(0.06, 38, 0.16, 5, true),
+  bubble(0.47, 26, 0.03, 4),
+  bubble(0.84, 32, 0.06, 5, true),
   // дрібні, щоб вода була газованою
-  bubble(0.32, 7, 'accentSoft', 0.4, 3),
-  bubble(0.36, 10, 'decor', 0.22, 3),
-  bubble(0.58, 8, 'accentSoft', 0.62, 3),
-  bubble(0.77, 6, 'accentSoft', 0.47, 2),
-  bubble(0.12, 9, 'decor', 0.7, 3),
-  bubble(0.53, 6, 'accentSoft', 0.9, 2),
-  bubble(0.97, 8, 'accentSoft', 0.12, 3),
+  bubble(0.32, 7, 0.4, 3),
+  bubble(0.36, 10, 0.22, 3),
+  bubble(0.58, 8, 0.62, 3),
+  bubble(0.77, 6, 0.47, 2),
+  bubble(0.12, 9, 0.7, 3),
+  bubble(0.53, 6, 0.9, 2),
+  bubble(0.97, 8, 0.12, 3),
 ];
 const TURN = Math.PI * 2;
 
 const Bubble = ({ clock, width, height, item }) => {
   const { colors } = useTheme();
-  const { x, size, color, start, laps, isRing } = item;
+  const { x, size, start, laps, isRing } = item;
   const sway = 4 + size / 6;
   const animatedStyle = useAnimatedStyle(() => {
     const way = (start + clock.value * laps) % 1;
@@ -56,23 +55,22 @@ const Bubble = ({ clock, width, height, item }) => {
       style={[
         {
           position: 'absolute',
-          // бліді, щоб не заважали читати й не скидалися на кнопки
-          opacity: isRing ? 0.35 : 0.5,
           left: x * width - size / 2,
           width: size,
           height: size,
           borderRadius: size / 2,
         },
         isRing
-          ? { borderWidth: 2, borderColor: colors[color] }
-          : { backgroundColor: colors[color] },
+          ? { borderWidth: 2, borderColor: colors.foam }
+          : { backgroundColor: colors.foam },
         animatedStyle,
       ]}
     />
   );
 };
 
-export const Background = () => {
+// isSparse — удвічі менше бульбашок: для невеликого місця
+export const Background = ({ isSparse = false }) => {
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const clock = useClock();
@@ -86,7 +84,7 @@ export const Background = () => {
       onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
     >
       {height > 0 &&
-        BUBBLES.map(item => (
+        (isSparse ? BUBBLES.filter((_, i) => i % 2) : BUBBLES).map(item => (
           <Bubble
             key={item.start}
             clock={clock}

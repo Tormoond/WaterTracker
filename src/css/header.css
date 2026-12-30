@@ -27,7 +27,7 @@
   font-weight: 700;
   line-height: 15px;
   text-transform: uppercase;
-  color: var(--action);
+  color: var(--action-strong);
 }
 
 .header-actions {
@@ -92,7 +92,7 @@
   min-width: 160px;
   padding: 8px;
   border-radius: var(--radius-control);
-  background-color: var(--background);
+  background-color: var(--surface);
   box-shadow: var(--shadow-popover);
   transform-origin: 100% 0;
   animation: menu-show 150ms var(--ease);
@@ -108,7 +108,7 @@
 .user-menu-link {
   width: 100%;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 /* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
@@ -118,7 +118,7 @@
   }
 
   .user-menu .user-menu-link:hover {
-    background-color: var(--surface);
+    background-color: var(--well);
     text-decoration: none;
   }
 }

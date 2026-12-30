@@ -8,13 +8,13 @@
 .field-input {
   display: block;
   width: 100%;
-  height: 50px;
-  padding: 0 14px;
+  height: 54px;
+  padding: 0 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   font-size: 16px;
   color: var(--main);
-  background-color: var(--background);
+  background-color: var(--surface);
   transition: border-color var(--transition);
 }
 
@@ -48,8 +48,8 @@
 
 .field-eye {
   position: absolute;
-  top: 3px;
-  right: 3px;
+  top: 5px;
+  right: 5px;
 }
 
 .field-eye-on,

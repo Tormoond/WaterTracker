@@ -18,6 +18,7 @@
 
 /* 4. Секції — у тому ж порядку, що й на сторінках */
 @import url('./background.css');
+@import url('./scene.css');
 @import url('./header.css');
 @import url('./welcome.css');
 @import url('./auth.css');

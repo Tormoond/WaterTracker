@@ -53,9 +53,10 @@ if (dailyRef) {
     normaRefs.forEach(ref => {
       ref.textContent = formatLiters(norma);
     });
-    valueRef.textContent = `${
-      dragTotal === null ? percent : Math.floor((dragTotal / norma) * 100)
-    }%`;
+    const shown =
+      dragTotal === null ? percent : Math.floor((dragTotal / norma) * 100);
+    valueRef.textContent = `${shown}%`;
+    dailyRef.classList.toggle('is-full', shown === 100); // сонце сяє
     sliderRef.setAttribute('aria-valuenow', percent);
     if (change !== 0) {
       setStatus(`${change > 0 ? '+' : '−'}${Math.abs(change)} ml`, 'change');

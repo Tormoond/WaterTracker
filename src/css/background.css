@@ -16,8 +16,7 @@
   height: var(--size);
   margin-left: calc(var(--size) / -2);
   border-radius: 50%;
-  background-color: var(--color, var(--decor));
-  opacity: 0.5;
+  background-color: var(--foam);
   transform: translateY(calc((1 - var(--start)) * 100vh));
   animation: bubble-rise var(--time) linear infinite;
   animation-delay: calc(var(--time) * var(--start) * -1);
@@ -64,10 +63,6 @@
 
 /* кільця */
 .bubble:nth-child(4n + 1) {
-  border: 2px solid var(--decor);
+  border: 2px solid var(--foam);
   background: none;
-}
-
-.bubble:nth-child(3n + 2) {
-  --color: var(--accent-soft);
 }

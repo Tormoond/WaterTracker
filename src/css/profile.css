@@ -10,6 +10,7 @@
   width: 88px;
   height: 88px;
   font-size: 40px;
+  background-color: var(--surface);
 }
 
 .profile-name {

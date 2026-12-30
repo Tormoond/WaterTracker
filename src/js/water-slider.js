@@ -1,4 +1,4 @@
-const THUMB = 28; // --thumb у css/daily.css
+const THUMB = 32; // --thumb у css/daily.css
 const GRAB = 28; // наскільки повз бігунок може влучити палець
 
 // Бігунок під пляшкою. Відсотки — від 0 до 100:

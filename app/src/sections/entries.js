@@ -4,7 +4,7 @@ import { IconButton, TextButton } from '../components/button';
 import { Skeleton } from '../components/skeleton';
 import { Icon } from '../components/svg';
 import { useStyles } from '../context/theme-context';
-import { formatTime } from '../helpers/format';
+import { formatTime, getVessel } from '../helpers/format';
 import { CURVE, RADIUS } from '../theme';
 
 const createStyles = colors => ({
@@ -18,7 +18,7 @@ const createStyles = colors => ({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 60,
+    minHeight: 64,
     paddingRight: 6,
   },
   line: { borderTopWidth: 1, borderTopColor: colors.border },
@@ -27,10 +27,15 @@ const createStyles = colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 60,
-    paddingLeft: 16,
+    minHeight: 64,
+    paddingLeft: 12,
   },
-  pressed: { backgroundColor: colors.border },
+  vessel: {
+    padding: 8,
+    borderRadius: RADIUS.full,
+    backgroundColor: colors.well,
+  },
+  pressed: { backgroundColor: colors.well },
   empty: { alignItems: 'center', gap: 4, padding: 24 },
 });
 
@@ -47,8 +52,10 @@ const Item = ({ entry, isFirst, onEdit, onDelete }) => {
         onPress={() => onEdit(entry)}
         style={({ pressed }) => [styles.link, pressed && styles.pressed]}
       >
-        <Icon name="glass" size={28} />
-        <AppText size={18} weight={500} style={{ minWidth: 72 }}>
+        <View style={styles.vessel}>
+          <Icon name={getVessel(entry.amount)} size={24} />
+        </View>
+        <AppText size={18} weight={500} style={{ minWidth: 76 }}>
           {amount}
         </AppText>
         <AppText size={15} color="note">
@@ -80,7 +87,7 @@ export const Entries = ({ title, entries, hint, onAdd, onEdit, onDelete }) => {
         {!entries &&
           [0, 1, 2].map(index => (
             <View key={index} style={[styles.link, index > 0 && styles.line]}>
-              <Skeleton width={28} height={28} />
+              <Skeleton width={40} height={40} radius={20} />
               <Skeleton width={150} height={16} />
             </View>
           ))}

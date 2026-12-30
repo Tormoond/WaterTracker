@@ -1,12 +1,10 @@
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/theme-context';
-import { GAP } from '../theme';
+import { GAP, HEADER } from '../theme';
 import { AppText } from './app-text';
 import { IconButton } from './button';
 import { Icon } from './svg';
-
-const HEIGHT = 56;
 
 // title — назва екрана; без неї — логотип. onBack додає кнопку «Назад»
 export const Header = ({ title, onBack }) => {
@@ -15,7 +13,7 @@ export const Header = ({ title, onBack }) => {
   return (
     <View
       style={{
-        height: HEIGHT + insets.top,
+        height: HEADER + insets.top,
         paddingTop: insets.top,
         paddingLeft: onBack ? 6 : GAP,
         paddingRight: GAP - 10,
@@ -53,7 +51,7 @@ export const Header = ({ title, onBack }) => {
           }}
         >
           <Icon name="logo" size={48} />
-          <AppText size={13} line={15} weight={700} color="action">
+          <AppText size={13} line={15} weight={700} color="actionStrong">
             {'TRACKER\nOF WATER'}
           </AppText>
         </View>

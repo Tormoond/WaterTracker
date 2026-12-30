@@ -2,7 +2,8 @@ import { Image, View } from 'react-native';
 import { useTheme } from '../context/theme-context';
 import { AppText } from './app-text';
 
-export const Avatar = ({ name, avatar, size = 28 }) => {
+// color — тло, поки немає фото
+export const Avatar = ({ name, avatar, size = 28, color = 'border' }) => {
   const { colors } = useTheme();
   const shape = { width: size, height: size, borderRadius: size / 2 };
   if (avatar) return <Image source={{ uri: avatar }} style={shape} alt="" />;
@@ -13,7 +14,7 @@ export const Avatar = ({ name, avatar, size = 28 }) => {
         {
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.border,
+          backgroundColor: colors[color],
         },
       ]}
     >

@@ -16,8 +16,8 @@ confirmRef?.addEventListener('click', async () => {
   try {
     await whileBusy(confirmRef, () => deleteEntry(deletedId));
     closeModal('delete');
-    emit(WATER_CHANGED);
   } catch (error) {
     notifyError(error);
   }
+  emit(WATER_CHANGED); // запис уже могли видалити на іншому пристрої
 });

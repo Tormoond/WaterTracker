@@ -3,6 +3,15 @@
   background-color: var(--surface);
 }
 
+/* Усередині вікна картка трохи темніша за нього */
+.modal .card {
+  background-color: var(--well);
+}
+
+.modal .entries-icon {
+  background-color: var(--surface);
+}
+
 .section-title {
   font-size: 20px;
   font-weight: 700;

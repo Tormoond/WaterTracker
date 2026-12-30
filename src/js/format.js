@@ -36,3 +36,9 @@ export const parseDecimal = value => {
   const text = value.trim().replace(',', '.');
   return /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
 };
+
+// Посудина на таку кількість води — назва значка
+export const getVessel = amount => {
+  if (amount <= 200) return 'icon-glass-small';
+  return amount < 500 ? 'icon-glass' : 'icon-bottle';
+};

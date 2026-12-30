@@ -15,13 +15,13 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../components/app-text';
-import { CURVE, EASE, GAP, MAX_WIDTH, RADIUS, TAP } from '../theme';
+import { CURVE, EASE, GAP, MAX_WIDTH, RADIUS, TAB_BAR, TAP } from '../theme';
 import { useStyles } from './theme-context';
 
 const ToastContext = createContext(null);
 const VISIBLE_TIME = 3000;
 const ACTION_TIME = 6000; // щоб встигнути натиснути Undo
-const TAB_BAR = 64;
+const PLACE = TAB_BAR.gap * 2 + TAB_BAR.height; // над панеллю вкладок
 
 const createStyles = colors => ({
   place: {
@@ -58,7 +58,7 @@ const Toast = ({ text, action, onAction, onHide }) => {
   }, [action, onHide]);
 
   return (
-    <View style={[styles.place, { bottom: insets.bottom + TAB_BAR + 12 }]}>
+    <View style={[styles.place, { bottom: insets.bottom + PLACE }]}>
       <Animated.View
         role="status"
         aria-live="polite"

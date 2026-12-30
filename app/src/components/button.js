@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import { useStyles, useTheme } from '../context/theme-context';
-import { CURVE, RADIUS, TAP } from '../theme';
+import { RADIUS, TAP } from '../theme';
 import { AppText } from './app-text';
 import { PressableScale } from './pressable-scale';
 import { Icon } from './svg';
@@ -11,10 +11,9 @@ const createStyles = colors => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    minHeight: 50,
-    paddingHorizontal: 16,
-    borderRadius: RADIUS.control,
-    ...CURVE,
+    minHeight: 54,
+    paddingHorizontal: 20,
+    borderRadius: RADIUS.full,
   },
   primary: { backgroundColor: colors.action },
   danger: { backgroundColor: colors.danger },
@@ -34,7 +33,7 @@ export const Button = ({
 }) => {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const color = kind === 'secondary' ? 'actionStrong' : 'background';
+  const color = kind === 'secondary' ? 'actionStrong' : 'onAction';
   return (
     <PressableScale
       role="button"

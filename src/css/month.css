@@ -1,6 +1,17 @@
+/* Небо, на якому кожен виконаний день — сонце */
 .month-card {
   margin-top: 12px;
   padding: 12px clamp(8px, 3vw, 12px);
+  color: var(--on-deep);
+  background-color: var(--deep);
+}
+
+.month-card .icon-button {
+  color: inherit;
+}
+
+.month-card :focus-visible {
+  outline-color: var(--on-deep);
 }
 
 .month-head {
@@ -24,7 +35,7 @@
   padding: 4px 0;
   font-size: 13px;
   text-align: center;
-  color: var(--note);
+  color: var(--deep-note);
 }
 
 .month-day {
@@ -53,14 +64,14 @@
   background:
     radial-gradient(
       closest-side,
-      var(--surface) calc(100% - 3.5px),
+      var(--deep) calc(100% - 3.5px),
       transparent calc(100% - 3px)
     ),
-    conic-gradient(var(--accent) var(--percent, 0%), var(--border) 0);
+    conic-gradient(var(--on-deep) var(--percent, 0%), var(--deep-line) 0);
 }
 
 .ring.is-done {
-  border: 3px solid #ffffff;
+  border: 3px solid var(--done-border);
   color: var(--on-done);
   background: var(--done);
   box-shadow: 0 1px 4px var(--done-shadow);
@@ -80,7 +91,7 @@
 }
 
 .month-day[aria-pressed='true'] .ring {
-  outline: 2px solid var(--main);
+  outline: 2px solid var(--on-deep);
   outline-offset: 2px;
 }
 
@@ -89,7 +100,7 @@
 }
 
 .month-day.is-future .ring {
-  color: var(--note);
+  color: var(--deep-note);
   background: none;
 }
 
@@ -100,7 +111,7 @@
   gap: 4px 20px;
   margin: 8px 0 4px;
   font-size: 13px;
-  color: var(--note);
+  color: var(--deep-note);
 }
 
 .month-legend-item {
@@ -150,7 +161,7 @@
 }
 
 .month-stat {
-  padding: 12px clamp(8px, 2.5vw, 12px);
+  padding: 14px clamp(10px, 3vw, 16px);
   border-radius: var(--radius-control);
 }
 
@@ -160,15 +171,19 @@
 }
 
 .month-stat dd {
-  font-size: 18px;
+  font-size: clamp(16px, 4.7vw, 18px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 /* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
 @media (hover: hover) {
+  .month-card .icon-button:not(:disabled):hover {
+    background-color: var(--deep-line);
+  }
+
   .month-day:not(:disabled, [aria-pressed='true']):hover .ring {
-    outline: 2px solid var(--accent-soft);
+    outline: 2px solid var(--deep-line);
     outline-offset: 2px;
   }
 }

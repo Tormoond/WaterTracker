@@ -32,7 +32,7 @@ const createStyles = colors => ({
     gap: 16,
     padding: 16,
     borderRadius: RADIUS.card,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.well,
     ...CURVE,
   },
 });

@@ -4,8 +4,7 @@ import { View } from 'react-native';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
 import { EmailField, ErrorText, PasswordField } from '../components/field';
-import { FormLink, GuestScreen } from '../components/guest-screen';
-import { Bottle } from '../components/svg';
+import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
 import { checkEmail, checkPassword, checkRepeat } from '../helpers/validate';
@@ -42,7 +41,7 @@ export default function SignUpScreen() {
   return (
     <GuestScreen onBack={() => router.dismissTo('/')}>
       <View style={{ gap: 20 }}>
-        <AppText size={28} line={34} weight={700} role="heading">
+        <AppText size={34} line={40} weight={700} role="heading">
           Sign up
         </AppText>
         <EmailField
@@ -80,9 +79,7 @@ export default function SignUpScreen() {
           onPress={() => router.replace('/signin')}
         />
       </View>
-      <View style={{ alignItems: 'center', marginTop: 'auto' }} aria-hidden>
-        <Bottle width={218} />
-      </View>
+      <GuestHero width={200} isGround />
     </GuestScreen>
   );
 }

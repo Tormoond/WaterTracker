@@ -36,7 +36,7 @@ const createStyles = colors => ({
     maxWidth: MAX_WIDTH,
     borderTopLeftRadius: RADIUS.card,
     borderTopRightRadius: RADIUS.card,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
     ...CURVE,
   },
   // під пружиною видно край аркуша, тож продовжуємо його колір униз
@@ -46,7 +46,7 @@ const createStyles = colors => ({
     right: 0,
     left: 0,
     height: 60,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
   },
   grabber: {
     alignSelf: 'center',

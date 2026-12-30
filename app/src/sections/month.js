@@ -24,6 +24,8 @@ const createStyles = colors => ({
     backgroundColor: colors.surface,
     ...CURVE,
   },
+  // небо, на якому кожен виконаний день — сонце
+  sky: { backgroundColor: colors.deep },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -41,7 +43,7 @@ const createStyles = colors => ({
     bottom: -4,
     left: -4,
     borderWidth: 2,
-    borderColor: colors.main,
+    borderColor: colors.onDeep,
     borderRadius: RADIUS.full,
   },
   legend: {
@@ -55,7 +57,7 @@ const createStyles = colors => ({
   stat: {
     flex: 1,
     gap: 2,
-    paddingVertical: 12,
+    paddingVertical: 14,
     paddingHorizontal: 10,
     borderRadius: RADIUS.control,
     backgroundColor: colors.surface,
@@ -77,12 +79,18 @@ const splitWeeks = (month, days) => {
 
 const Stat = ({ label, value }) => {
   const styles = useStyles(createStyles);
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.stat}>
       <AppText size={13} color="note" numberOfLines={1}>
         {label}
       </AppText>
-      <AppText size={18} weight={700} style={styles.digits} numberOfLines={1}>
+      <AppText
+        size={width < 360 ? 16 : 18}
+        weight={700}
+        style={styles.digits}
+        numberOfLines={1}
+      >
         {value}
       </AppText>
     </View>
@@ -147,7 +155,7 @@ export const Month = ({ month, days, isLoaded, onChangeMonth, onEditDay }) => {
           <AppText
             size={15}
             weight={item.date === today ? 700 : 500}
-            color={isDone ? 'onDone' : isFuture ? 'note' : 'main'}
+            color={isDone ? 'onDone' : isFuture ? 'deepNote' : 'onDeep'}
             maxFontSizeMultiplier={1.15}
             style={styles.digits}
           >
@@ -160,21 +168,29 @@ export const Month = ({ month, days, isLoaded, onChangeMonth, onEditDay }) => {
 
   return (
     <View>
-      <View style={styles.card}>
+      <View style={[styles.card, styles.sky]}>
         <View style={styles.head}>
           <IconButton
             name="chevron-left"
             label="Previous month"
             size={16}
+            color="onDeep"
             onPress={() => onChangeMonth(getMonthStart(month, -1))}
           />
-          <AppText size={18} weight={700} role="heading" aria-live="polite">
+          <AppText
+            size={18}
+            weight={700}
+            color="onDeep"
+            role="heading"
+            aria-live="polite"
+          >
             {`${monthName} ${month.getFullYear()}`}
           </AppText>
           <IconButton
             name="chevron-right"
             label="Next month"
             size={16}
+            color="onDeep"
             disabled={isCurrent}
             onPress={() => onChangeMonth(getMonthStart(month, 1))}
           />
@@ -182,7 +198,7 @@ export const Month = ({ month, days, isLoaded, onChangeMonth, onEditDay }) => {
         <View style={styles.row} aria-hidden>
           {WEEK.map(name => (
             <View key={name} style={[styles.cell, { height: 28 }]}>
-              <AppText size={13} color="note" maxFontSizeMultiplier={1.15}>
+              <AppText size={13} color="deepNote" maxFontSizeMultiplier={1.15}>
                 {name}
               </AppText>
             </View>
@@ -196,13 +212,13 @@ export const Month = ({ month, days, isLoaded, onChangeMonth, onEditDay }) => {
         <View style={styles.legend} aria-hidden>
           <View style={styles.legendItem}>
             <ProgressRing size={16} percent={60} />
-            <AppText size={13} color="note">
+            <AppText size={13} color="deepNote">
               Part of the norma
             </AppText>
           </View>
           <View style={styles.legendItem}>
             <ProgressRing size={16} percent={100} />
-            <AppText size={13} color="note">
+            <AppText size={13} color="deepNote">
               Norma met
             </AppText>
           </View>

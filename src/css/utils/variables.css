@@ -1,68 +1,114 @@
 /* Ті самі кольори, що й у застосунку: app/src/theme.js.
+   background — вода, на якій лежить усе, surface — картки й вікна,
+   well — блоки всередині карток і вікон,
    accent — малюнки й показники, action — той самий синій, але темніший:
    для тексту й кнопок, щоб їх було легко прочитати,
    action-strong — для тексту на блакитних кнопках (тло border),
-   done — день у календарі, коли норму виконано */
+   done — сонце й усе, де норму виконано, deep — картка календаря */
 :root {
   color-scheme: light;
 
-  --background: #ffffff;
-  --main: #232b3e;
+  --background: #e8f0ff;
+  --surface: #ffffff;
+  --well: #f0f5ff;
+  --main: #17213d;
+  --note: #4d5a7a;
   --accent: #407bff;
   --action: #2b62e6;
   --action-strong: #1f51c9;
-  --surface: #eff4ff;
-  --danger: #cf3038;
-  --danger-hover: #b3252c;
+  --on-action: #ffffff;
+  --danger: #c62b34;
+  --danger-hover: #a8232a;
   --accent-soft: #9ebbff;
-  --border: #d7e3ff;
-  --border-hover: #c5d6ff;
-  --decor: #c6d7ff;
-  --shade: #f5f5f5;
-  --note: #5b6780;
-  --ring: #ffffff;
-  --muted: #9ebbff;
-  --thumb-color: #ffffff;
+  --border: #dbe7ff;
+  --border-hover: #c8daff;
   --accent-halo: rgba(64, 123, 255, 0.2);
+
+  /* Сонце: норму виконано */
   --done: #ff9d43;
   --on-done: #232b3e;
+  --done-border: #ffffff;
   --done-shadow: rgba(35, 60, 130, 0.35);
-  --backdrop: rgba(22, 30, 52, 0.5);
-  --shadow-popover: 0 8px 28px rgba(35, 60, 130, 0.22);
 
-  /* Заокруглення: картки — card, кнопки й поля — control, решта — круглі */
-  --radius-card: 20px;
-  --radius-control: 12px;
+  /* Картка календаря */
+  --deep: #2355cf;
+  --on-deep: #ffffff;
+  --deep-note: #dbe6ff;
+  --deep-line: rgba(255, 255, 255, 0.28);
+
+  /* Небо й вода за пляшкою */
+  --sky: #cddfff;
+  --sky-low: #f1f6ff;
+  --sky-note: #46526f;
+  --dawn: #ffdcb5;
+  --sea-back: #b5ceff;
+  --sea: #d3e2ff;
+
+  /* Малюнки */
+  --foam: rgba(130, 168, 255, 0.34);
+  --muted: #9ebbff;
+  --shade: #c3d6fb;
+  --glare: #ffffff;
+  --glass: #e4edff;
+  --splash: #b0c9ff;
+  --ring: #ffffff;
+  --thumb-color: #ffffff;
+
+  --backdrop: rgba(18, 28, 60, 0.5);
+  --shadow-popover: 0 10px 32px rgba(35, 60, 130, 0.22);
+
+  /* Заокруглення: картки й вікна — card, поля й плитки — control,
+     усе, що натискають, — круглі */
+  --radius-card: 28px;
+  --radius-control: 16px;
   --radius-full: 999px;
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --transition: 150ms var(--ease);
 
-  font-family: 'Roboto', sans-serif;
+  font-family: 'Rubik', sans-serif;
   font-weight: 400;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --background: #1c1d26;
-  --main: #dfe6f7;
+  --background: #0f1530;
+  --surface: #1a2246;
+  --well: #232c56;
+  --main: #e6ecfb;
+  --note: #a7b2d3;
   --accent: #5082f2;
-  --action: #86a8ff;
-  --action-strong: #a3bdff;
-  --surface: #262b40;
+  --action: #8fb0ff;
+  --action-strong: #b0c7ff;
+  --on-action: #101733;
   --danger: #ff8a8a;
   --danger-hover: #ffa5a5;
   --accent-soft: #2f3875;
-  --border: #363e63;
-  --border-hover: #3f4870;
-  --decor: #272e59;
-  --shade: #1b1b21;
-  --note: #a3acc6;
-  --ring: rgba(213, 223, 245, 0.7);
-  --muted: #7d8bc4;
-  --thumb-color: #dfe6f7;
+  --border: #2e3969;
+  --border-hover: #39457c;
   --accent-halo: rgba(80, 130, 242, 0.25);
-  --backdrop: rgba(0, 0, 0, 0.6);
-  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
+
+  --deep: #233a86;
+  --deep-note: #c3d1f7;
+  --deep-line: rgba(255, 255, 255, 0.2);
+
+  --sky: #0c1230;
+  --sky-low: #25326b;
+  --sky-note: #d3dcf5;
+  --dawn: #8a4f52;
+  --sea-back: #22347a;
+  --sea: #18224d;
+
+  --foam: rgba(143, 176, 255, 0.18);
+  --muted: #7d8bc4;
+  --shade: #111838;
+  --glare: #b9cdff;
+  --glass: #24357a;
+  --splash: #35509f;
+  --ring: rgba(213, 223, 245, 0.7);
+  --thumb-color: #e6ecfb;
+
+  --backdrop: rgba(3, 6, 20, 0.65);
+  --shadow-popover: 0 10px 32px rgba(0, 0, 0, 0.5);
 }

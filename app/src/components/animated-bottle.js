@@ -185,7 +185,12 @@ const Drop = ({ width, from, floor, progress, speedX, speedY, size }) => {
     const isFlying = time > 0 && time < 1 && y < floor;
     return {
       opacity: isFlying ? 1 : 0,
-      transform: [{ translateX: speedX * time * width }, { translateY: y }],
+      // невидима крапля повертається на місце: у браузері вона
+      // розсувала б екран убік
+      transform: [
+        { translateX: isFlying ? speedX * time * width : 0 },
+        { translateY: isFlying ? y : 0 },
+      ],
     };
   });
   return (

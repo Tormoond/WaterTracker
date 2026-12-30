@@ -10,7 +10,7 @@ import {
   Field,
   PasswordField,
 } from '../components/field';
-import { FormLink, GuestScreen } from '../components/guest-screen';
+import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
 import {
@@ -171,7 +171,7 @@ export default function ResetScreen() {
   return (
     <GuestScreen onBack={() => router.dismissTo('/signin')}>
       <View style={{ gap: 20 }}>
-        <AppText size={28} line={34} weight={700} role="heading">
+        <AppText size={34} line={40} weight={700} role="heading">
           Password reset
         </AppText>
         {isSent ? (
@@ -184,6 +184,7 @@ export default function ResetScreen() {
           />
         )}
       </View>
+      <GuestHero width={200} isGround />
     </GuestScreen>
   );
 }

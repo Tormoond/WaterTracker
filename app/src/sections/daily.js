@@ -7,17 +7,19 @@ import Animated, {
   withTiming,
   ZoomIn,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedBottle, toLevel } from '../components/animated-bottle';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
 import { PressableScale } from '../components/pressable-scale';
+import { Scene } from '../components/scene';
 import { Skeleton } from '../components/skeleton';
 import { Icon } from '../components/svg';
 import { WaterSlider } from '../components/water-slider';
 import { useStyles } from '../context/theme-context';
-import { formatLiters, formatToday } from '../helpers/format';
+import { formatLiters, formatToday, getVessel } from '../helpers/format';
 import { success, tick } from '../helpers/haptics';
-import { CURVE, EASE, RADIUS } from '../theme';
+import { CURVE, EASE, GAP, HEADER, MAX_WIDTH, RADIUS } from '../theme';
 
 const STEP = 50; // мл; бігунок рухає воду такими кроками
 const QUICK_AMOUNTS = [200, 250, 500];
@@ -33,9 +35,10 @@ const createStyles = colors => ({
   },
   digits: { fontVariant: ['tabular-nums'] },
   status: { minHeight: 28, justifyContent: 'center' },
+  bottle: { alignItems: 'center', marginTop: 4, paddingBottom: 12 },
   norma: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     borderRadius: RADIUS.control,
     backgroundColor: colors.surface,
     ...CURVE,
@@ -44,7 +47,7 @@ const createStyles = colors => ({
   card: {
     gap: 12,
     padding: 16,
-    paddingTop: 8,
+    paddingTop: 12,
     borderRadius: RADIUS.card,
     backgroundColor: colors.surface,
     ...CURVE,
@@ -53,11 +56,21 @@ const createStyles = colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: -8,
+    marginTop: -10,
     paddingHorizontal: 4,
   },
   quick: { flexDirection: 'row', gap: 8 },
-  quickButton: { flex: 1, paddingHorizontal: 4 },
+  // плитка з посудиною: скільки води додати одним дотиком
+  quickButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    minHeight: 76,
+    borderRadius: RADIUS.control,
+    backgroundColor: colors.border,
+    ...CURVE,
+  },
 });
 
 // 30% -> мл, кратні 50. Правий край — рівно норма
@@ -69,7 +82,9 @@ const toTotal = (percent, norma) =>
 const Status = ({ norma, total, percent }) => {
   if (percent < 100) {
     return (
-      <AppText color="note">{`${norma - total} ml left to the norma`}</AppText>
+      <AppText color="skyNote">
+        {`${norma - total} ml left to the norma`}
+      </AppText>
     );
   }
   return (
@@ -82,7 +97,7 @@ const Status = ({ norma, total, percent }) => {
       exiting={FadeOut.duration(150)}
       style={{ alignSelf: 'flex-start' }}
     >
-      <AppText size={22} line={28} weight={700} color="action">
+      <AppText size={22} line={28} weight={700} color="actionStrong">
         Well done!
       </AppText>
     </Animated.View>
@@ -105,9 +120,11 @@ export const Daily = ({
 }) => {
   const styles = useStyles(createStyles);
   const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const percent = day?.percent ?? 0;
   const level = useSharedValue(toLevel(0));
   const position = useSharedValue(0);
+  const sun = useSharedValue(0); // сходить повільніше за бігунок
   const [dragTotal, setDragTotal] = useState(null); // мл, доки рухаємо
   const [isSaving, setIsSaving] = useState(false);
   const [settleKey, setSettleKey] = useState(0);
@@ -115,7 +132,11 @@ export const Daily = ({
 
   useEffect(() => {
     position.value = withTiming(percent, { duration: 500 });
-  }, [position, percent, settleKey]);
+    sun.value = withTiming(percent, {
+      duration: 1100,
+      easing: Easing.bezier(...EASE),
+    });
+  }, [position, sun, percent, settleKey]);
 
   useEffect(() => {
     isMounted.current = true;
@@ -126,6 +147,7 @@ export const Daily = ({
 
   const move = shown => {
     position.value = shown;
+    sun.value = shown;
     level.value = toLevel(shown);
   };
   // Норму перевиконано, а бігунок праворуч: це не зміна
@@ -161,70 +183,89 @@ export const Daily = ({
   const shownPercent =
     dragTotal === null ? percent : Math.floor((dragTotal / day.norma) * 100);
 
+  const isFull = shownPercent === 100;
+  // на низькому екрані менша, щоб кнопки під нею було видно одразу
+  const bottleWidth = Math.min(Math.max(window.height * 0.31, 150), 270);
+  // небо йде від краю до краю екрана й заходить під шапку
+  const side = Math.max(window.width - MAX_WIDTH, 0) / 2 + GAP;
+
   return (
     <View>
-      <AppText size={15} color="note">
-        {formatToday()}
-      </AppText>
-      <View style={styles.top}>
-        {day ? (
-          <AppText
-            size={44}
-            line={52}
-            weight={700}
-            numberOfLines={1}
-            style={[styles.digits, { flexShrink: 1 }]}
-          >
-            {formatLiters(shownTotal)}
-          </AppText>
-        ) : (
-          <Skeleton width={128} height={40} style={{ marginVertical: 6 }} />
-        )}
-        <PressableScale
-          role="button"
-          aria-label={`Daily norma ${formatLiters(norma)}, edit`}
-          onPress={onEditNorma}
-          style={styles.norma}
-        >
-          <AppText size={13} color="note">
-            Daily norma
-          </AppText>
-          <View style={styles.normaValue}>
-            <AppText size={20} weight={700} color="action">
-              {formatLiters(norma)}
-            </AppText>
-            <Icon name="edit" size={18} color="action" />
-          </View>
-        </PressableScale>
-      </View>
-      <View style={styles.status}>
-        {change !== 0 && (
-          <AppText size={18} weight={700} color="action">
-            {`${change > 0 ? '+' : '−'}${Math.abs(change)} ml`}
-          </AppText>
-        )}
-        {day && change === 0 && <Status {...day} />}
-        {!day && !hasError && <Skeleton width={160} height={16} />}
-      </View>
-      <View style={{ alignItems: 'center', marginBottom: 12 }} aria-hidden>
-        <AnimatedBottle
-          // на низькому екрані менша, щоб кнопки під нею було видно одразу
-          width={Math.min(Math.max(window.height * 0.27, 150), 260)}
-          percent={percent}
-          level={level}
-          isReady={Boolean(day) || hasError}
-          fallKey={fallKey}
-          settleKey={settleKey}
-          onGoal={() => {
-            success();
-            onGoal();
+      <View>
+        <Scene
+          bottle={bottleWidth}
+          level={sun}
+          isFull={isFull}
+          style={{
+            top: -(insets.top + HEADER + 12),
+            right: -side,
+            bottom: 0,
+            left: -side,
           }}
         />
+        <AppText size={15} color="skyNote">
+          {formatToday()}
+        </AppText>
+        <View style={styles.top}>
+          {day ? (
+            <AppText
+              size={52}
+              line={56}
+              weight={700}
+              numberOfLines={1}
+              style={[styles.digits, { flexShrink: 1 }]}
+            >
+              {formatLiters(shownTotal)}
+            </AppText>
+          ) : (
+            <Skeleton width={148} height={44} style={{ marginVertical: 6 }} />
+          )}
+          <PressableScale
+            role="button"
+            aria-label={`Daily norma ${formatLiters(norma)}, edit`}
+            onPress={onEditNorma}
+            style={styles.norma}
+          >
+            <AppText size={13} color="note">
+              Daily norma
+            </AppText>
+            <View style={styles.normaValue}>
+              <AppText size={20} weight={700} color="action">
+                {formatLiters(norma)}
+              </AppText>
+              <Icon name="edit" size={18} color="action" />
+            </View>
+          </PressableScale>
+        </View>
+        <View style={styles.status}>
+          {change !== 0 && (
+            <AppText size={18} weight={700} color="actionStrong">
+              {`${change > 0 ? '+' : '−'}${Math.abs(change)} ml`}
+            </AppText>
+          )}
+          {day && change === 0 && <Status {...day} />}
+          {!day && !hasError && <Skeleton width={160} height={16} />}
+        </View>
+        <View style={styles.bottle} aria-hidden>
+          <AnimatedBottle
+            width={bottleWidth}
+            percent={percent}
+            level={level}
+            isReady={Boolean(day) || hasError}
+            fallKey={fallKey}
+            settleKey={settleKey}
+            onGoal={() => {
+              success();
+              onGoal();
+            }}
+          />
+        </View>
       </View>
       <View style={styles.card}>
         <WaterSlider
           position={position}
           percent={percent}
+          isFull={isFull}
           isDisabled={!day || isSaving}
           onDrag={drag}
           onDrop={drop}
@@ -234,7 +275,7 @@ export const Daily = ({
           <AppText size={13} color="note">
             0%
           </AppText>
-          <AppText weight={700} color="action" style={styles.digits}>
+          <AppText size={18} weight={700} color="action" style={styles.digits}>
             {`${shownPercent}%`}
           </AppText>
           <AppText size={13} color="note">
@@ -243,18 +284,22 @@ export const Daily = ({
         </View>
         <View style={styles.quick}>
           {QUICK_AMOUNTS.map(amount => (
-            <Button
+            <PressableScale
               key={amount}
-              title={`+${amount} ml`}
-              label={`Add ${amount} ml`}
-              kind="secondary"
+              role="button"
+              aria-label={`Add ${amount} ml`}
               disabled={!day}
               onPress={() => {
                 tick();
                 onQuickAdd(amount);
               }}
               style={styles.quickButton}
-            />
+            >
+              <Icon name={getVessel(amount)} size={28} />
+              <AppText weight={500} color="actionStrong" numberOfLines={1}>
+                {`+${amount} ml`}
+              </AppText>
+            </PressableScale>
           ))}
         </View>
         <Button title="Add water" icon="plus" onPress={onAdd} />

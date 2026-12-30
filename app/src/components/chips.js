@@ -41,7 +41,7 @@ export const Chips = ({ options, value, onChange }) => {
             <AppText
               size={15}
               weight={500}
-              color={isChosen ? 'background' : 'actionStrong'}
+              color={isChosen ? 'onAction' : 'actionStrong'}
               numberOfLines={1}
             >
               {option.label}

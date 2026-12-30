@@ -1,0 +1,116 @@
+/* Небо, сонце й вода за пляшкою. Що більше випито, то вище сонце:
+   0% — ледь видно з води, 100% — стоїть за пляшкою.
+   --level (0–1) ставить js/daily-handler.js, --bottle — ширина пляшки */
+.scene {
+  --sun: calc(var(--bottle) * 0.54);
+  --horizon: calc(var(--bottle) * 0.24);
+  /* спершу піднімається швидше, як справжнє сонце */
+  --rise: calc(var(--level) * (1.5 - var(--level) / 2));
+
+  position: absolute;
+  inset: 0;
+  z-index: -3; /* під бульбашками з background.css */
+  overflow: hidden;
+  pointer-events: none;
+  background-image: linear-gradient(var(--sky), var(--sky-low) 85%);
+}
+
+.scene-dawn {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(transparent 15%, var(--dawn) 90%);
+  opacity: calc(0.3 + var(--level) * 0.7);
+  transition: opacity 1100ms var(--ease);
+}
+
+.scene-sun {
+  --size: calc(var(--sun) * 100 / 46);
+
+  position: absolute;
+  bottom: calc(var(--horizon) - var(--size) / 2);
+  left: calc(50% - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  fill: var(--done);
+  transform: translate(
+    calc((1 - var(--level)) * var(--bottle) * 0.44),
+    calc((0.1 - 0.5 * var(--rise)) * var(--bottle))
+  );
+  transition: transform 1100ms var(--ease);
+}
+
+.scene-halo {
+  fill-opacity: 0.16;
+}
+
+.scene-rays {
+  stroke: var(--done);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+/* Норму виконано: сонце зійшло, фонтан ударив — з'являються промені */
+.is-full .scene-rays {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 400ms 900ms var(--ease),
+    transform 400ms 900ms var(--ease);
+}
+
+.is-full .scene-sun {
+  animation: sun-turn 60s 1300ms linear infinite;
+}
+
+@keyframes sun-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Бігунок веде сонце слідом за пальцем */
+.is-dragging :is(.scene-sun, .scene-dawn) {
+  transition: none;
+}
+
+.scene-sea {
+  position: absolute;
+  bottom: -1px; /* щоб під водою не світилася смужка неба */
+  left: 0;
+  width: max(200%, 1200px);
+  max-width: none;
+  height: calc(var(--horizon) * 0.55);
+  fill: var(--scene-water, var(--background));
+  animation: sea-drift 30s linear infinite;
+}
+
+.scene-sea.is-back {
+  height: calc(var(--horizon) * 1.05);
+  fill: var(--sea-back);
+  animation-duration: 60s;
+  animation-direction: reverse;
+}
+
+@keyframes sea-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Сторінки до входу: пляшка повна, сонце вже зійшло */
+.still-hero {
+  --level: 1;
+
+  position: relative;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+}
+
+.still-bottle {
+  width: var(--bottle);
+  height: auto;
+  padding-bottom: 12px;
+}

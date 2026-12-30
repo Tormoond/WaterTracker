@@ -8,7 +8,7 @@
       "autoIncrement": true,
       "node": "22.23.3",
       "env": {
-        "EXPO_PUBLIC_API_URL": "SERVER_ADDRESS"
+        "EXPO_PUBLIC_API_URL": "https://water-tracker-g3ut.onrender.com"
       }
     },
     "preview": {

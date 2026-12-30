@@ -451,7 +451,8 @@ npm run preview:demo  # подивитися демо
 
 - Збірка: `npm install --include=dev && npm run build`
 - Запуск: `npm start`
-- Змінні: `NODE_ENV=production`, `MONGODB_URI`, `TRUST_PROXY=1`, а для
+- Змінні: `NODE_ENV=production`, `MONGODB_URI`, `TRUST_PROXY` (скільки проксі
+  перед сервером, на Render — 3), а для
   скидання пароля ще `SMTP_URL` і `MAIL_FROM`. `PORT` хостинг задає сам.
 - Перевірка: `/api/health` має відповісти `{"database":true}`.
 

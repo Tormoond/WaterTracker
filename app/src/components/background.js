@@ -3,9 +3,6 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useTheme } from '../context/theme-context';
 import { useClock } from '../helpers/use-clock';
-import { Decor } from './svg';
-
-const WAVES_HEIGHT = 952;
 
 // x — місце по ширині екрана; start — звідки починає (0 — низ, 1 — верх);
 // laps — скільки разів спливає за хвилину: дрібні повільніші, як у склянці
@@ -59,13 +56,15 @@ const Bubble = ({ clock, width, height, item }) => {
       style={[
         {
           position: 'absolute',
+          // бліді, щоб не заважали читати й не скидалися на кнопки
+          opacity: isRing ? 0.35 : 0.5,
           left: x * width - size / 2,
           width: size,
           height: size,
           borderRadius: size / 2,
         },
         isRing
-          ? { borderWidth: 3, borderColor: colors[color], opacity: 0.7 }
+          ? { borderWidth: 2, borderColor: colors[color] }
           : { backgroundColor: colors[color] },
         animatedStyle,
       ]}
@@ -73,7 +72,7 @@ const Bubble = ({ clock, width, height, item }) => {
   );
 };
 
-export const Background = ({ hasWaves = false }) => {
+export const Background = () => {
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const clock = useClock();
@@ -86,11 +85,6 @@ export const Background = ({ hasWaves = false }) => {
       aria-hidden
       onLayout={({ nativeEvent }) => setHeight(nativeEvent.layout.height)}
     >
-      {hasWaves && (
-        <View style={{ position: 'absolute', bottom: 0, left: 0 }}>
-          <Decor name="waves-mobile" width={width} height={WAVES_HEIGHT} />
-        </View>
-      )}
       {height > 0 &&
         BUBBLES.map(item => (
           <Bubble

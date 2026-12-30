@@ -1,0 +1,29 @@
+<!-- Падіння, хлюпання й фонтан — js/live-bottle.js, рівень води — css/live-bottle.css -->
+<svg class="bottle js-bottle" viewBox="0 0 574 548" aria-hidden="true">
+  <defs>
+    <clipPath id="bottle-tank">
+      <path d="M373.11 147.07a36 36 0 0 1 9.6 27.52l-9.98 121.13a18.9 18.9 0 0 1-9.77 15.03l-11.62 6.4 10.4 8.23a19 19 0 0 1 7.18 16.41l-12.74 154.43a19 19 0 0 1-6.63 12.9 19 19 0 0 1-13.84 4.45l-131.37-10.75a19.1 19.1 0 0 1-16.62-13.07 19 19 0 0 1-.87-7.36l12.74-154.42a18.9 18.9 0 0 1 9.76-15.05l11.61-6.41-10.33-8.22a19 19 0 0 1-7.17-16.41l10-121.12a36 36 0 0 1 13.97-25.59L258 110Q269 101 271 80L338 86Q337 103 344 114Z" />
+    </clipPath>
+  </defs>
+  <use class="js-bottle-shadow" href="./img/decor.svg#bottle-shadow"></use>
+  <use class="js-bottle-splash-back" href="./img/decor.svg#bottle-splash-back"></use>
+  <g class="js-bottle-body">
+    <use href="./img/decor.svg#bottle-body"></use>
+    <g clip-path="url(#bottle-tank)">
+      <g class="bottle-water js-bottle-water">
+        <g class="bottle-slosh js-bottle-slosh">
+          <path class="bottle-wave is-back" d="M0 139q50-8 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V560H0Z" />
+        </g>
+        <g class="bottle-slosh js-bottle-slosh">
+          <path class="bottle-wave" d="M0 142q50-8 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V560H0Z" />
+        </g>
+      </g>
+      <g class="bottle-gas js-bottle-gas"></g>
+    </g>
+    <use href="./img/decor.svg#bottle-shade"></use>
+    <use class="bottle-fountain js-bottle-fountain" href="./img/decor.svg#bottle-fountain" x="221" y="-18" width="168" height="102"></use>
+    <use class="bottle-cap js-bottle-cap" href="./img/decor.svg#bottle-cap"></use>
+  </g>
+  <use class="js-bottle-splash-front" href="./img/decor.svg#bottle-splash-front"></use>
+  <g class="bottle-drops js-bottle-drops"></g>
+</svg>

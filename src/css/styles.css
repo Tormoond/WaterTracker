@@ -12,6 +12,7 @@
 @import url('./base/container.css');
 @import url('./base/section.css');
 @import url('./base/button.css');
+@import url('./base/card.css');
 @import url('./base/field.css');
 @import url('./base/modal.css');
 
@@ -22,10 +23,14 @@
 @import url('./auth.css');
 @import url('./tracker.css');
 @import url('./daily.css');
-@import url('./today.css');
+@import url('./live-bottle.css');
+@import url('./entries.css');
 @import url('./month.css');
+@import url('./profile.css');
+@import url('./tabbar.css');
 
 /* 5. Модальні вікна */
-@import url('./modals/water-modal.css');
+@import url('./modals/counter.css');
 @import url('./modals/norma-modal.css');
-@import url('./modals/setting-modal.css');
+@import url('./modals/day-modal.css');
+@import url('./modals/profile-modal.css');

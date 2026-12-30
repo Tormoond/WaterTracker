@@ -1,0 +1,27 @@
+<dialog class="modal day-modal" data-modal="day" aria-labelledby="day-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title js-day-title" id="day-modal-title"></h2>
+    <load src="partials/modals/close-button.html" />
+  </div>
+  <dl class="card day-summary">
+    <div>
+      <dt>Drunk</dt>
+      <dd class="js-day-total"></dd>
+    </div>
+    <div>
+      <dt>Daily norma</dt>
+      <dd class="js-day-norma"></dd>
+    </div>
+    <div>
+      <dt>Reached</dt>
+      <dd class="js-day-percent"></dd>
+    </div>
+  </dl>
+  <ul class="card entries js-day-list"></ul>
+  <button class="button js-day-add" type="button">
+    <svg width="20" height="20" aria-hidden="true">
+      <use href="./img/icons.svg#icon-plus"></use>
+    </svg>
+    Add water
+  </button>
+</dialog>

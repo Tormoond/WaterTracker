@@ -13,13 +13,17 @@ import './js/reset-password-handler';
 
 // User
 import './js/user-menu-handler';
-import './js/setting-handler';
+import './js/profile-modal-handler';
+import './js/password-modal-handler';
 import './js/log-out-handler';
 
 // Tracker
+import './js/tabs-handler';
 import './js/daily-handler';
+import './js/quick-add-handler';
 import './js/today-handler';
 import './js/month-handler';
+import './js/day-modal-handler';
 import './js/water-modal-handler';
 import './js/delete-entry-handler';
 import './js/norma-modal-handler';

@@ -51,7 +51,7 @@ userRouter.patch('/', async (req, res) => {
     if (!(await verifyPassword(oldPassword ?? '', user.password))) {
       throw new HttpError(
         400,
-        'The outdated password is incorrect',
+        'The current password is incorrect',
         'oldPassword'
       );
     }

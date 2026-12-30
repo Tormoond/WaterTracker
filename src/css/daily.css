@@ -1,183 +1,188 @@
 .daily {
-  position: relative;
+  /* Значення ставить daily-handler.js */
+  --level: 0; /* бігунок: 1 — норму виконано */
+  --water-y: 388; /* вода: 0 — пляшка повна */
+}
+
+.daily-date {
+  font-size: 15px;
+  color: var(--note);
+}
+
+.daily-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.daily-total {
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 52px;
+  font-variant-numeric: tabular-nums;
 }
 
 .daily-norma {
-  width: max-content;
-  min-width: 164px;
-  padding: 8px 20px;
-  border: 1px solid var(--surface);
-  border-radius: var(--radius);
-  background-color: var(--background);
-  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+  display: grid;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  text-align: left;
+  background-color: var(--surface);
+  transition: box-shadow var(--transition);
 }
 
-.daily-norma-title {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
-}
-
-.daily-norma-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+.daily-norma-label {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--note);
 }
 
 .daily-norma-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 25px;
+  color: var(--action);
+}
+
+.daily-status {
+  min-height: 28px;
+  line-height: 28px;
+  color: var(--note);
+}
+
+.daily-status.is-change {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--action);
+}
+
+.daily-status.is-done {
   font-size: 22px;
   font-weight: 700;
-  line-height: 24px;
-  color: var(--accent);
+  color: var(--action);
+  transform-origin: 0 50%;
+  /* вода хлюпнула, кришка впала на місце */
+  animation: well-done 280ms 1600ms var(--ease) backwards;
 }
 
-.daily-norma-edit {
-  color: var(--muted);
-  transition: color var(--transition);
+@keyframes well-done {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 
-.daily-norma-edit:hover {
-  color: var(--warning);
-}
-
-.daily-bottle {
-  width: 218px;
-  height: auto;
-  margin: 8px auto 0;
-}
-
-.daily-actions {
+.daily-card {
   display: grid;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  padding: 8px 16px 16px;
 }
 
-.progress {
-  --progress: 0%;
-}
+/* Зона під палець вища за саму смужку. Горизонтальний рух веде бігунок,
+   вертикальний прокручує сторінку */
+.slider {
+  --thumb: 28px;
 
-.progress-title {
-  margin-left: 2px;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 24px;
-  color: var(--accent);
-}
-
-.progress-track {
   position: relative;
-  height: 8px;
-  margin: 10px 14px 0 10px;
-  border-radius: 4px;
+  height: 44px;
+  margin: 0 4px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+.slider-track {
+  position: absolute;
+  inset: 17px 0;
+  border-radius: var(--radius-full);
   background-color: var(--border);
+  overflow: hidden;
 }
 
-.progress-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--progress);
+.slider-track::before {
+  content: '';
+  display: block;
+  width: calc(var(--level) * (100% - var(--thumb)) + var(--thumb) / 2);
+  height: 100%;
   border-radius: inherit;
-  background-color: var(--accent-soft);
-  transition: width 500ms ease-out;
+  background-color: var(--accent);
+  transition: width 500ms var(--ease);
 }
 
-.progress-thumb {
+.slider-thumb {
   position: absolute;
-  top: 50%;
-  left: clamp(7px, var(--progress), 100% - 7px);
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--accent);
+  top: 8px;
+  left: calc(var(--level) * (100% - var(--thumb)));
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid var(--accent);
   border-radius: 50%;
-  background-color: var(--background);
-  transform: translate(-50%, -50%);
-  transition: left 500ms ease-out;
+  background-color: var(--thumb-color);
+  transition:
+    left 500ms var(--ease),
+    box-shadow var(--transition);
+}
+
+.is-dragging .slider-track::before,
+.is-dragging .slider-thumb {
+  transition: none;
+}
+
+.is-dragging .slider {
+  cursor: grabbing;
+}
+
+.is-dragging .slider-thumb {
+  box-shadow: 0 0 0 6px var(--accent-halo);
 }
 
 .progress-scale {
-  position: relative;
-  height: 34px;
-  margin: 6px 14px 0 10px;
-}
-
-.progress-mark {
-  position: absolute;
-  top: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--accent);
-  transform: translateX(-50%);
+  justify-content: space-between;
+  margin-top: -8px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--note);
 }
 
-.progress-mark::before {
-  content: '';
-  width: 1px;
-  height: 8px;
-  background-color: var(--border);
-}
-
-.progress-mark.is-start {
-  left: 0;
-}
-
-.progress-mark.is-end {
-  left: 100%;
-}
-
-.progress-mark.is-current {
-  left: clamp(7px, var(--progress), 100% - 7px);
+.progress-value {
   font-size: 16px;
-  font-weight: 500;
-  transition: left 500ms ease-out;
+  font-variant-numeric: tabular-nums;
+  color: var(--action);
 }
 
-/* Поточне значення не має налазити на підписи 0% і 100% */
-.progress.is-near-start .is-start,
-.progress.is-near-end .is-end {
-  visibility: hidden;
+.daily-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.daily-quick .button {
+  padding: 0 4px;
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .daily-norma:hover {
+    box-shadow: inset 0 0 0 1px var(--accent-soft);
+  }
 }
 
 @media (min-width: 768px) {
-  .daily-norma {
-    position: absolute;
-    top: 0;
-    left: 0;
+  .daily-total {
+    font-size: 56px;
+    line-height: 64px;
   }
 
-  .daily-norma-value {
-    font-size: 24px;
-    line-height: 26px;
-  }
-
-  .daily-bottle {
-    width: 402px;
-    margin-top: 0;
-  }
-
-  .daily-actions {
-    grid-template-columns: repeat(2, 1fr);
-    align-items: center;
-    gap: 32px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .daily-norma {
-    top: 32px;
-  }
-
-  .daily-bottle {
-    width: 100%;
-    max-width: 572px;
-  }
-
-  .daily-actions {
-    grid-template-columns: 1fr 178px;
-    margin-top: 34px;
+  .daily-card {
+    padding: 12px 24px 24px;
   }
 }

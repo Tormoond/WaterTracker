@@ -1,7 +1,7 @@
 .header {
   position: relative;
   z-index: 2;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .header-container {
@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 48px;
+  height: 52px;
 }
 
 .logo-icon {
@@ -23,26 +23,17 @@
 }
 
 .logo-text {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  line-height: 14px;
+  line-height: 15px;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--action);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-
-.theme-toggle {
-  color: var(--accent);
-  transition: color var(--transition);
-}
-
-.theme-toggle:hover {
-  color: var(--warning);
+  gap: 8px;
 }
 
 .theme-toggle-sun,
@@ -54,16 +45,9 @@
   display: block;
 }
 
-.header-signin {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent);
-  transition: color var(--transition);
-}
-
-.header-signin:hover {
-  color: var(--warning);
+/* На сторінці входу посилання на саму себе не потрібне */
+.is-signin .header-signin {
+  display: none;
 }
 
 .header-signin-icon {
@@ -78,18 +62,21 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  transition: background-color var(--transition);
 }
 
 .user-menu-name {
-  max-width: 76px;
+  max-width: 84px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .user-menu-arrow {
-  margin-left: -4px;
-  color: var(--accent);
+  color: var(--action);
   transition: transform var(--transition);
 }
 
@@ -99,51 +86,53 @@
 
 .user-menu-list {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 4px);
   right: 0;
-  display: grid;
-  gap: 16px;
-  width: 118px;
-  padding: 16px;
-  border-radius: var(--radius);
+  width: max-content;
+  min-width: 160px;
+  padding: 8px;
+  border-radius: var(--radius-control);
   background-color: var(--background);
   box-shadow: var(--shadow-popover);
+  transform-origin: 100% 0;
+  animation: menu-show 150ms var(--ease);
+}
+
+@keyframes menu-show {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 
 .user-menu-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  color: var(--accent);
-  transition: color var(--transition);
+  width: 100%;
+  padding: 0 12px;
+  border-radius: 8px;
 }
 
-.user-menu-link:hover {
-  color: var(--warning);
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .user-menu-toggle:hover {
+    background-color: var(--border);
+  }
+
+  .user-menu .user-menu-link:hover {
+    background-color: var(--surface);
+    text-decoration: none;
+  }
 }
 
 @media (min-width: 768px) {
   .header {
-    padding-top: 16px;
+    padding-top: 12px;
   }
 
   .header-actions {
-    gap: 20px;
-  }
-
-  .header-signin,
-  .user-menu-name {
-    font-size: 18px;
+    gap: 12px;
   }
 
   .user-menu-name {
     max-width: 240px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .header {
-    padding-top: 12px;
   }
 }

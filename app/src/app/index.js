@@ -2,15 +2,15 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
-import { GuestScreen } from '../components/guest-screen';
-import { Icon } from '../components/svg';
+import { FormLink, GuestScreen } from '../components/guest-screen';
+import { Bottle, Icon } from '../components/svg';
 import { useStyles } from '../context/theme-context';
-import { RADIUS } from '../theme';
+import { CURVE, RADIUS } from '../theme';
 
 const BENEFITS = [
-  ['calendar', 'Habit drive'],
-  ['statistics', 'View statistics'],
-  ['tools', 'Personal rate setting'],
+  ['calendar', 'Build a daily habit'],
+  ['statistics', 'See your statistics'],
+  ['tools', 'Set your own daily norma'],
 ];
 
 const REASONS = [
@@ -24,15 +24,14 @@ const REASONS = [
 ];
 
 const createStyles = colors => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   reasons: {
-    gap: 16,
-    marginTop: 40,
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    borderRadius: RADIUS,
+    gap: 14,
+    marginTop: 32,
+    padding: 20,
+    borderRadius: RADIUS.card,
     backgroundColor: colors.surface,
-    boxShadow: colors.shadowPanel,
+    ...CURVE,
   },
   dot: {
     width: 8,
@@ -45,31 +44,34 @@ const createStyles = colors => ({
 export default function WelcomeScreen() {
   const styles = useStyles(createStyles);
   return (
-    <GuestScreen hasWaves>
-      <AppText size={28} line={32} weight={700} role="heading">
+    <GuestScreen>
+      <View style={{ alignItems: 'center', marginBottom: 20 }} aria-hidden>
+        <Bottle width={200} />
+      </View>
+      <AppText size={30} line={36} weight={700} role="heading">
         Water consumption tracker
       </AppText>
-      <AppText size={24} line={30} style={{ marginTop: 16 }}>
-        Record daily water intake and track
+      <AppText size={18} line={26} color="note" style={{ marginTop: 8 }}>
+        Record the water you drink and reach your norma every day
       </AppText>
-      <AppText size={18} weight={500} style={{ marginTop: 24 }}>
-        Tracker Benefits
-      </AppText>
-      <View style={{ gap: 16, marginVertical: 12 }}>
+      <View style={{ gap: 14, marginVertical: 24 }}>
         {BENEFITS.map(([icon, text]) => (
           <View key={icon} style={styles.row}>
-            <Icon name={icon} size={32} />
+            <Icon name={icon} size={28} />
             <AppText>{text}</AppText>
           </View>
         ))}
       </View>
-      <Button
-        title="Try tracker"
-        onPress={() => router.navigate('/signup')}
-        style={{ marginTop: 12 }}
-      />
+      <Button title="Try tracker" onPress={() => router.navigate('/signup')} />
+      <View style={{ marginTop: 8 }}>
+        <FormLink
+          text="Already have an account?"
+          action="Sign in"
+          onPress={() => router.navigate('/signin')}
+        />
+      </View>
       <View style={styles.reasons}>
-        <AppText size={18} weight={500}>
+        <AppText size={20} line={26} weight={700} role="heading">
           Why drink water
         </AppText>
         {REASONS.map(text => (

@@ -12,6 +12,7 @@ import { Button } from '../components/button';
 import { Bottle } from '../components/svg';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import { ThemeProvider, useTheme } from '../context/theme-context';
+import { ToastProvider } from '../context/toast-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -96,14 +97,14 @@ const Screens = () => {
           }}
         >
           {/* redirectTo: інакше Expo Router сам вибирає, який екран показати */}
-          <Stack.Protected guard={!user} redirectTo="home">
+          <Stack.Protected guard={!user} redirectTo="(tabs)">
             <Stack.Screen name="index" />
             <Stack.Screen name="signin" />
             <Stack.Screen name="signup" />
             <Stack.Screen name="reset" />
           </Stack.Protected>
           <Stack.Protected guard={Boolean(user)} redirectTo="index">
-            <Stack.Screen name="home" />
+            <Stack.Screen name="(tabs)" />
             <Stack.Screen name="day" />
           </Stack.Protected>
         </Stack>
@@ -116,7 +117,9 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Screens />
+        <ToastProvider>
+          <Screens />
+        </ToastProvider>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -1,54 +1,60 @@
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useStyles } from '../context/theme-context';
+import { tick } from '../helpers/haptics';
+import { RADIUS } from '../theme';
 import { AppText } from './app-text';
+import { PressableScale } from './pressable-scale';
 import { Icon } from './svg';
 
 const createStyles = colors => ({
   counter: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 12,
+    justifyContent: 'space-between',
+    gap: 12,
   },
   step: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 22,
-    borderColor: colors.accentSoft,
-    backgroundColor: colors.background,
+    borderRadius: RADIUS.full,
+    backgroundColor: colors.border,
   },
   value: {
-    minWidth: 92,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 40,
+    flexShrink: 1,
     textAlign: 'center',
-    overflow: 'hidden',
-    backgroundColor: colors.border,
+    fontVariant: ['tabular-nums'],
   },
 });
 
-// Кнопки «−» і «+» довкола значення. onStep отримує -1 або 1,
+// Кнопки «−» і «+» довкола великого значення. onStep отримує -1 або 1,
 // step — підпис кроку для програм читання екрана: «50 ml»
 export const Counter = ({ value, step, onStep }) => {
   const styles = useStyles(createStyles);
   const renderButton = (icon, label, direction) => (
-    <Pressable
+    <PressableScale
       role="button"
       aria-label={label}
-      onPress={() => onStep(direction)}
-      style={({ pressed }) => [styles.step, pressed && { opacity: 0.6 }]}
+      onPress={() => {
+        tick();
+        onStep(direction);
+      }}
+      style={styles.step}
     >
-      <Icon name={icon} />
-    </Pressable>
+      <Icon name={icon} color="actionStrong" />
+    </PressableScale>
   );
   return (
     <View style={styles.counter}>
       {renderButton('minus', `Less by ${step}`, -1)}
-      <AppText size={18} weight={700} color="accent" style={styles.value}>
+      <AppText
+        size={40}
+        line={48}
+        weight={700}
+        aria-live="polite"
+        style={styles.value}
+      >
         {value}
       </AppText>
       {renderButton('plus', `More by ${step}`, 1)}

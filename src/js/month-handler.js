@@ -1,127 +1,154 @@
 import { getMonth } from './api';
+import { openDayModal } from './day-modal-handler';
 import { on, WATER_CHANGED } from './events';
-import { formatLiters, formatMonthName, getDateKey } from './format';
+import {
+  formatDate,
+  formatLiters,
+  formatMonthName,
+  getDateKey,
+} from './format';
 import { notifyError } from './notification';
 
 const monthRef = document.querySelector('.js-month');
 
-if (monthRef) {
-  const listRef = monthRef.querySelector('.js-month-list');
-  const labelRef = monthRef.querySelector('.js-month-label');
-  const prevRef = monthRef.querySelector('.js-month-prev');
-  const nextRef = monthRef.querySelector('.js-month-next');
-  const infoRef = monthRef.querySelector('.js-month-info');
+const getFirstDay = (date, shift = 0) =>
+  new Date(date.getFullYear(), date.getMonth() + shift, 1);
 
-  const getFirstDay = (date, shift = 0) =>
-    new Date(date.getFullYear(), date.getMonth() + shift, 1);
+// Дні, про які ще немає даних: percent — null
+const getEmptyDays = month => {
+  const count = new Date(
+    month.getFullYear(),
+    month.getMonth() + 1,
+    0
+  ).getDate();
+  return Array.from({ length: count }, (_, index) => ({
+    date: getDateKey(
+      new Date(month.getFullYear(), month.getMonth(), index + 1)
+    ),
+    day: index + 1,
+    percent: null,
+  }));
+};
+
+if (monthRef) {
+  const find = name => monthRef.querySelector(name);
+  const listRef = find('.js-month-list');
+  const labelRef = find('.js-month-label');
+  const nextRef = find('.js-month-next');
+  const editRef = find('.js-info-edit');
 
   let shownMonth = getFirstDay(new Date());
-  let activeRef = null;
+  let shownDays = [];
+  let activeDate = getDateKey();
 
-  const hideInfo = () => {
-    infoRef.hidden = true;
-    activeRef?.classList.remove('is-active');
-    activeRef = null;
-  };
-
-  const showInfo = (dayRef, { day, norma, percent, servings }) => {
-    hideInfo();
-    activeRef = dayRef;
-    dayRef.classList.add('is-active');
-    const setText = (name, text) => {
-      infoRef.querySelector(name).textContent = text;
-    };
-    setText('.js-info-date', `${day}, ${formatMonthName(shownMonth)}`);
-    setText('.js-info-norma', formatLiters(norma));
-    setText('.js-info-percent', `${percent}%`);
-    setText('.js-info-servings', servings);
-    infoRef.hidden = false;
-
-    // Картка стоїть над днем і не виходить за край панелі.
-    // На мобільному вона на всю ширину, тож зсув не потрібен
-    const month = monthRef.getBoundingClientRect();
-    const target = dayRef.getBoundingClientRect();
-    infoRef.style.bottom = `${month.bottom - target.top + 4}px`;
-    infoRef.style.left = '';
-    if (infoRef.offsetWidth < month.width) {
-      const center = target.left + target.width / 2 - month.left;
-      const max = month.width - infoRef.offsetWidth;
-      const left = Math.min(Math.max(center - infoRef.offsetWidth / 2, 0), max);
-      infoRef.style.left = `${left}px`;
+  const renderInfo = () => {
+    const day = shownDays.find(({ date }) => date === activeDate);
+    const isShown = Boolean(day) && day.percent !== null;
+    find('.js-info-date').hidden = !isShown;
+    editRef.hidden = !isShown;
+    find('.js-info-percent').textContent = isShown ? `${day.percent}%` : '';
+    if (!isShown) {
+      find('.js-info-text').textContent =
+        'Choose a day to see and edit its water';
+      return;
     }
+    find('.js-info-date').textContent =
+      day.date === getDateKey() ? 'Today' : formatDate(day.date);
+    find('.js-info-text').textContent =
+      `${formatLiters(day.total)} of ${formatLiters(day.norma)}, servings: ${day.servings}`;
   };
 
-  const createDay = data => {
+  const renderStats = () => {
+    const isLoaded = shownDays[0].percent !== null;
+    const total = shownDays.reduce((sum, day) => sum + day.total, 0);
+    const drunk = shownDays.filter(({ servings }) => servings > 0).length;
+    const done = shownDays.filter(({ percent }) => percent === 100).length;
+    const setStat = (name, text) => {
+      find(name).textContent = isLoaded ? text : '–';
+    };
+    setStat('.js-stat-done', `${done} ${done === 1 ? 'day' : 'days'}`);
+    setStat('.js-stat-average', formatLiters(drunk ? total / drunk : 0, 1));
+    setStat('.js-stat-total', formatLiters(total, 1));
+  };
+
+  const markActive = () => {
+    listRef.querySelectorAll('.month-day').forEach(ref => {
+      ref.setAttribute('aria-pressed', String(ref.dataset.date === activeDate));
+    });
+    renderInfo();
+  };
+
+  const createDay = ({ date, day, percent }) => {
     const today = getDateKey();
-    const isFuture = data.date > today;
-    const itemRef = document.createElement('li');
+    const isFuture = date > today;
+    const isLoaded = percent !== null;
+
+    const numberRef = document.createElement('span');
+    numberRef.className = 'ring';
+    numberRef.classList.toggle('is-done', percent === 100);
+    numberRef.style.setProperty('--percent', `${percent ?? 0}%`);
+    numberRef.textContent = day;
+
     const dayRef = document.createElement('button');
     dayRef.type = 'button';
     dayRef.className = 'month-day';
-    dayRef.disabled = isFuture;
-    dayRef.classList.toggle('is-today', data.date === today);
-    // Помаранчева рамка: воду пили, але норму не виконали
-    dayRef.classList.toggle('is-partial', data.servings > 0 && data.percent < 100);
-
-    const numberRef = document.createElement('span');
-    numberRef.className = 'month-day-number';
-    numberRef.textContent = data.day;
-    const percentRef = document.createElement('span');
-    percentRef.className = 'month-day-percent';
-    percentRef.textContent = isFuture ? '' : `${data.percent}%`;
-    dayRef.append(numberRef, percentRef);
-
-    // Миша — за наведенням, палець і клавіатура — за натисканням
-    dayRef.addEventListener('pointerenter', ({ pointerType }) => {
-      if (pointerType === 'mouse' && !isFuture) showInfo(dayRef, data);
+    dayRef.dataset.date = date;
+    dayRef.classList.toggle('is-today', date === today);
+    dayRef.classList.toggle('is-future', isFuture);
+    dayRef.disabled = isFuture || !isLoaded;
+    dayRef.setAttribute(
+      'aria-label',
+      `${day} ${formatMonthName(shownMonth)}${isLoaded ? `, ${percent}%` : ''}`
+    );
+    dayRef.addEventListener('click', () => {
+      activeDate = date;
+      markActive();
     });
-    dayRef.addEventListener('pointerleave', ({ pointerType }) => {
-      if (pointerType === 'mouse') hideInfo();
-    });
-    dayRef.addEventListener('click', ({ pointerType }) => {
-      if (pointerType !== 'mouse' && activeRef === dayRef) hideInfo();
-      else showInfo(dayRef, data);
-    });
+    dayRef.append(numberRef);
 
+    const itemRef = document.createElement('li');
+    // тиждень починається з понеділка
+    if (day === 1) {
+      itemRef.style.gridColumnStart = ((shownMonth.getDay() + 6) % 7) + 1;
+    }
     itemRef.append(dayRef);
     return itemRef;
+  };
+
+  const renderDays = days => {
+    // після оновлення лишаємо фокус на тому самому дні
+    const { date } = document.activeElement?.dataset ?? {};
+    shownDays = days;
+    listRef.replaceChildren(...days.map(createDay));
+    if (date) listRef.querySelector(`[data-date="${date}"]`)?.focus();
+    markActive();
+    renderStats();
   };
 
   const render = async () => {
     const month = shownMonth;
     const days = await getMonth(month.getFullYear(), month.getMonth());
-    if (month !== shownMonth) return; // вже перегорнули на інший місяць
-    hideInfo();
-    labelRef.textContent = `${formatMonthName(month)}, ${month.getFullYear()}`;
-    nextRef.disabled = getFirstDay(new Date()) <= month;
-    listRef.replaceChildren(...days.map(createDay));
+    if (month === shownMonth) renderDays(days); // не перегорнули далі
   };
-
   const update = () => render().catch(notifyError);
 
-  const switchMonth = shift => {
-    shownMonth = getFirstDay(shownMonth, shift);
+  // Назва й сітка місяця з'являються одразу, відсотки — після відповіді сервера
+  const showMonth = month => {
+    shownMonth = month;
+    labelRef.textContent = `${formatMonthName(month)} ${month.getFullYear()}`;
+    nextRef.disabled = getFirstDay(new Date()) <= month;
+    renderDays(getEmptyDays(month));
     update();
   };
 
-  prevRef.addEventListener('click', () => switchMonth(-1));
-  nextRef.addEventListener('click', () => switchMonth(1));
-
-  document.addEventListener('click', ({ target }) => {
-    if (!listRef.contains(target) && !infoRef.contains(target)) hideInfo();
-  });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') hideInfo();
-  });
-
-  // Лише ширина: висота на телефоні змінюється, щойно ховається адресний рядок
-  let shownWidth = window.innerWidth;
-  window.addEventListener('resize', () => {
-    if (window.innerWidth === shownWidth) return;
-    shownWidth = window.innerWidth;
-    hideInfo();
-  });
+  find('.js-month-prev').addEventListener('click', () =>
+    showMonth(getFirstDay(shownMonth, -1))
+  );
+  nextRef.addEventListener('click', () =>
+    showMonth(getFirstDay(shownMonth, 1))
+  );
+  editRef.addEventListener('click', () => openDayModal(activeDate));
 
   on(WATER_CHANGED, update);
-  update();
+  showMonth(shownMonth);
 }

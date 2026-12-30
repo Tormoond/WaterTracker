@@ -1,23 +1,39 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { getDay } from '../api';
+import { useReload } from './use-reload';
 
-// Записи й підсумок одного дня, date — 'YYYY-MM-DD'
+const getPercent = (total, norma) =>
+  Math.min(100, Math.floor((total / norma) * 100));
+
+const summarize = (day, entries) => {
+  const total = entries.reduce((sum, { amount }) => sum + amount, 0);
+  return {
+    ...day,
+    entries,
+    total,
+    percent: getPercent(total, day.norma),
+    servings: entries.length,
+  };
+};
+
+// Записи й підсумок дня. date — 'YYYY-MM-DD', без нього — сьогодні.
+// showEntry(entry) показує новий запис, доки сервер його зберігає
 export const useDay = date => {
-  const [day, setDay] = useState(null);
-  const [error, setError] = useState('');
+  const load = useCallback(() => getDay(date), [date]);
+  const { data: day, error, reload, change } = useReload(load);
 
-  const reload = useCallback(async () => {
-    try {
-      setDay(await getDay(date));
-      setError('');
-    } catch (problem) {
-      setError(problem.message);
-    }
-  }, [date]);
+  const showEntry = useCallback(
+    entry =>
+      change(current =>
+        summarize(
+          current,
+          [...current.entries, entry].sort((a, b) =>
+            a.time.localeCompare(b.time)
+          )
+        )
+      ),
+    [change]
+  );
 
-  useEffect(() => {
-    reload();
-  }, [reload]);
-
-  return { day, error, reload };
+  return { day, error, reload, showEntry };
 };

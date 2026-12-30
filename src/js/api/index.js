@@ -15,7 +15,7 @@ export const {
   getCurrentUser,
   updateUser,
   updateNorma,
-  getToday,
+  getDay,
   addEntry,
   updateEntry,
   deleteEntry,

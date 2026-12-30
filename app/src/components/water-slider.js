@@ -3,8 +3,8 @@ import { PanResponder, Platform, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useStyles } from '../context/theme-context';
 
-const THUMB = 20;
-const TRACK = 8;
+const THUMB = 28;
+const TRACK = 10;
 const GRAB = 28; // наскільки повз бігунок може влучити палець
 
 const createStyles = colors => ({
@@ -12,7 +12,7 @@ const createStyles = colors => ({
   // не спрацював як системний жест «Назад»
   area: {
     height: 44,
-    marginHorizontal: 14,
+    marginHorizontal: 4,
     justifyContent: 'center',
     // у браузері горизонтальний рух наш, а вертикальний прокручує сторінку
     ...(Platform.OS === 'web' && { touchAction: 'pan-y', cursor: 'pointer' }),
@@ -27,17 +27,16 @@ const createStyles = colors => ({
   fill: {
     height: TRACK,
     borderRadius: TRACK / 2,
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.accent,
   },
   thumb: {
     position: 'absolute',
     width: THUMB,
     height: THUMB,
-    borderWidth: 2,
+    borderWidth: 3,
     borderRadius: THUMB / 2,
     borderColor: colors.accent,
-    backgroundColor: colors.background,
-    boxShadow: colors.shadowButton,
+    backgroundColor: colors.thumb,
     pointerEvents: 'none',
   },
 });
@@ -108,7 +107,7 @@ export const WaterSlider = ({
     <View
       // Для програм читання екрана це показник: воду вони додають кнопкою
       role="progressbar"
-      aria-label="Today"
+      aria-label="Water drunk today"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}

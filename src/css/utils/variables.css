@@ -1,32 +1,42 @@
-/* Палітра з макетів: MAIN/UI-Kit.pdf і MAIN/1/Color.pdf */
+/* Ті самі кольори, що й у застосунку: app/src/theme.js.
+   accent — малюнки й показники, action — той самий синій, але темніший:
+   для тексту й кнопок, щоб їх було легко прочитати,
+   action-strong — для тексту на блакитних кнопках (тло border),
+   done — день у календарі, коли норму виконано */
 :root {
   color-scheme: light;
 
   --background: #ffffff;
-  --main: #2f2f2f;
+  --main: #232b3e;
   --accent: #407bff;
-  --surface: #ecf2ff;
-  --danger: #ef5050;
+  --action: #2b62e6;
+  --action-strong: #1f51c9;
+  --surface: #eff4ff;
+  --danger: #cf3038;
+  --danger-hover: #b3252c;
   --accent-soft: #9ebbff;
-  --warning: #ff9d43;
   --border: #d7e3ff;
+  --border-hover: #c5d6ff;
   --decor: #c6d7ff;
   --shade: #f5f5f5;
-  --note: #8f8f8f;
-
-  /* Дрібний другорядний текст: відсотки, підказки в полях, «Edit» */
+  --note: #5b6780;
+  --ring: #ffffff;
   --muted: #9ebbff;
+  --thumb-color: #ffffff;
+  --accent-halo: rgba(64, 123, 255, 0.2);
+  --done: #ff9d43;
+  --on-done: #232b3e;
+  --done-shadow: rgba(35, 60, 130, 0.35);
+  --backdrop: rgba(22, 30, 52, 0.5);
+  --shadow-popover: 0 8px 28px rgba(35, 60, 130, 0.22);
 
-  --shadow-button: 0 4px 8px rgba(64, 123, 255, 0.34);
-  --shadow-button-hover: 0 4px 14px rgba(64, 123, 255, 0.54);
-  --shadow-panel: 0 4px 14px rgba(64, 123, 255, 0.25);
-  --shadow-card: 0 4px 8px rgba(158, 187, 255, 0.12);
-  --shadow-popover: 0 4px 8px rgba(158, 187, 255, 0.5);
-  --backdrop: rgba(0, 0, 0, 0.8);
+  /* Заокруглення: картки — card, кнопки й поля — control, решта — круглі */
+  --radius-card: 20px;
+  --radius-control: 12px;
+  --radius-full: 999px;
 
-  --radius: 10px;
-  --radius-small: 6px;
-  --transition: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --transition: 150ms var(--ease);
 
   font-family: 'Roboto', sans-serif;
   font-weight: 400;
@@ -36,23 +46,23 @@
   color-scheme: dark;
 
   --background: #1c1d26;
-  --main: #d5dff5;
+  --main: #dfe6f7;
   --accent: #5082f2;
-  --surface: #1f2438;
-  --danger: #f16161;
+  --action: #86a8ff;
+  --action-strong: #a3bdff;
+  --surface: #262b40;
+  --danger: #ff8a8a;
+  --danger-hover: #ffa5a5;
   --accent-soft: #2f3875;
-  --warning: #ffa756;
-  --border: #2a3052;
+  --border: #363e63;
+  --border-hover: #3f4870;
   --decor: #272e59;
   --shade: #1b1b21;
-  --note: #8f93a3;
-
-  /* У макеті #2f3875, але на темному тлі такий текст не прочитати */
+  --note: #a3acc6;
+  --ring: rgba(213, 223, 245, 0.7);
   --muted: #7d8bc4;
-
-  --shadow-button: 0 4px 8px rgba(0, 0, 0, 0.34);
-  --shadow-button-hover: 0 4px 14px rgba(0, 0, 0, 0.74);
-  --shadow-panel: 0 4px 14px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 4px 8px rgba(0, 0, 0, 0.2);
-  --shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --thumb-color: #dfe6f7;
+  --accent-halo: rgba(80, 130, 242, 0.25);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --shadow-popover: 0 8px 28px rgba(0, 0, 0, 0.5);
 }

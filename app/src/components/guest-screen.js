@@ -1,37 +1,26 @@
-import { router, usePathname } from 'expo-router';
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { GAP, MAX_WIDTH } from '../theme';
+import { GAP, MAX_WIDTH, TAP } from '../theme';
 import { AppText } from './app-text';
 import { Background } from './background';
 import { Header } from './header';
-import { Icon } from './svg';
 
 // Спільний каркас екранів до входу
-export const GuestScreen = ({ hasWaves, children }) => {
+export const GuestScreen = ({ onBack, children }) => {
   const insets = useSafeAreaInsets();
-  const pathname = usePathname();
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1 }}
       >
-        <Background hasWaves={hasWaves} />
-        <Header>
-          <Pressable
-            role="link"
-            aria-label="Sign in"
-            hitSlop={8}
-            onPress={() => {
-              if (pathname !== '/signin') router.navigate('/signin');
-            }}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-          >
-            <AppText color="accent">Sign in</AppText>
-            <Icon name="user" size={28} color="main" />
-          </Pressable>
-        </Header>
+        <Background />
+        <Header onBack={onBack} />
         <View
           style={{
             flexGrow: 1,
@@ -49,3 +38,25 @@ export const GuestScreen = ({ hasWaves, children }) => {
     </KeyboardAvoidingView>
   );
 };
+
+// «New here? Sign up»: перехід до іншої форми під основною кнопкою
+export const FormLink = ({ text, action, onPress }) => (
+  <Pressable
+    role="link"
+    aria-label={action}
+    onPress={onPress}
+    style={({ pressed }) => ({
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      minHeight: TAP,
+      opacity: pressed ? 0.5 : 1,
+    })}
+  >
+    {text && <AppText color="note">{text}</AppText>}
+    <AppText weight={500} color="action">
+      {action}
+    </AppText>
+  </Pressable>
+);

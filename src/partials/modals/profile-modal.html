@@ -1,0 +1,37 @@
+<dialog class="modal" data-modal="profile" aria-labelledby="profile-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="profile-modal-title">Edit profile</h2>
+    <load src="partials/modals/close-button.html" />
+  </div>
+  <form class="modal-form js-profile-form" novalidate>
+    <div>
+      <div class="profile-photo">
+        <span class="avatar is-large js-profile-avatar" aria-hidden="true"></span>
+        <label class="text-button">
+          <input class="visually-hidden js-profile-photo" type="file" accept="image/*" />
+          <svg width="20" height="20" aria-hidden="true">
+            <use href="./img/icons.svg#icon-upload"></use>
+          </svg>
+          Upload a photo
+        </label>
+      </div>
+      <p class="field-error" data-error-for="avatar"></p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="profile-name">Name</label>
+      <input class="field-input" type="text" id="profile-name" name="name" maxlength="32" autocomplete="name" aria-describedby="profile-name-error" />
+      <p class="field-error" id="profile-name-error" data-error-for="name"></p>
+    </div>
+    <div class="field">
+      <label class="field-label" for="profile-email">Email</label>
+      <input class="field-input" type="email" id="profile-email" name="email" autocomplete="email" aria-describedby="profile-email-error" />
+      <p class="field-error" id="profile-email-error" data-error-for="email"></p>
+    </div>
+    <fieldset class="radio-group">
+      <legend class="field-label">Gender</legend>
+      <label class="radio"><input type="radio" name="gender" value="woman" /> Woman</label>
+      <label class="radio"><input type="radio" name="gender" value="man" /> Man</label>
+    </fieldset>
+    <button class="button" type="submit">Save</button>
+  </form>
+</dialog>

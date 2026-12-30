@@ -5,15 +5,23 @@ import { notifyError } from './notification';
 
 const menuRef = document.querySelector('.js-user-menu');
 
+// Ім'я, пошта й фото є в меню шапки та на вкладці Profile
+const render = user => {
+  if (!user) return;
+  const setText = (name, text) =>
+    document.querySelectorAll(name).forEach(ref => {
+      ref.textContent = text;
+    });
+  setText('.js-user-name', user.name);
+  setText('.js-user-email', user.email);
+  document
+    .querySelectorAll('.js-user-avatar')
+    .forEach(ref => renderAvatar(ref, user));
+};
+
 if (menuRef) {
   const toggleRef = menuRef.querySelector('.js-user-menu-toggle');
   const listRef = menuRef.querySelector('.js-user-menu-list');
-
-  const render = user => {
-    if (!user) return;
-    menuRef.querySelector('.js-user-name').textContent = user.name;
-    renderAvatar(menuRef.querySelector('.js-user-avatar'), user);
-  };
 
   const setOpen = isOpen => {
     listRef.hidden = !isOpen;

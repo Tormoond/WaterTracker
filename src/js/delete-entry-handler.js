@@ -1,5 +1,6 @@
 import { deleteEntry } from './api';
 import { emit, WATER_CHANGED } from './events';
+import { whileBusy } from './form';
 import { closeModal, openModal } from './modal';
 import { notifyError } from './notification';
 
@@ -13,7 +14,7 @@ export const openDeleteModal = id => {
 
 confirmRef?.addEventListener('click', async () => {
   try {
-    await deleteEntry(deletedId);
+    await whileBusy(confirmRef, () => deleteEntry(deletedId));
     closeModal('delete');
     emit(WATER_CHANGED);
   } catch (error) {

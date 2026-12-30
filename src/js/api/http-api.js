@@ -76,10 +76,11 @@ export const updateNorma = async norma =>
 
 // --- Вода ---
 
-export const getToday = () => get(`/water/day?date=${getDateKey()}`);
+// date: 'YYYY-MM-DD', без нього — сьогодні
+export const getDay = (date = getDateKey()) => get(`/water/day?date=${date}`);
 
-export const addEntry = async ({ amount, time }) =>
-  (await send('POST', '/water', { amount, time, date: getDateKey() })).entry;
+export const addEntry = async ({ amount, time, date = getDateKey() }) =>
+  (await send('POST', '/water', { amount, time, date })).entry;
 
 export const updateEntry = async (id, { amount, time }) =>
   (await send('PATCH', `/water/${id}`, { amount, time })).entry;

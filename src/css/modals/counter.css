@@ -1,0 +1,65 @@
+/* Вибір кількості у вікнах води й норми */
+.counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.counter-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--action-strong);
+  background-color: var(--border);
+  transition:
+    background-color var(--transition),
+    transform var(--transition);
+}
+
+.counter-value {
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 48px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--action-strong);
+  background-color: var(--border);
+  transition:
+    background-color var(--transition),
+    transform var(--transition);
+}
+
+.chip[aria-pressed='true'] {
+  color: var(--background);
+  background-color: var(--action);
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .counter-button:hover {
+    background-color: var(--border-hover);
+  }
+
+  .chip:not([aria-pressed='true']):hover {
+    background-color: var(--border-hover);
+  }
+}

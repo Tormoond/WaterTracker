@@ -5,7 +5,8 @@ const ITERATIONS = 100000;
 const toHex = bytes =>
   [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
 
-export const createSalt = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
+export const createSalt = () =>
+  toHex(crypto.getRandomValues(new Uint8Array(16)));
 
 export const hashPassword = async (password, salt) => {
   const data = new TextEncoder().encode(password);

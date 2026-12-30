@@ -1,7 +1,8 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 import { useStyles, useTheme } from '../context/theme-context';
-import { RADIUS } from '../theme';
+import { CURVE, RADIUS, TAP } from '../theme';
 import { AppText } from './app-text';
+import { PressableScale } from './pressable-scale';
 import { Icon } from './svg';
 
 const createStyles = colors => ({
@@ -9,70 +10,66 @@ const createStyles = colors => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    minHeight: 44,
+    gap: 8,
+    minHeight: 50,
     paddingHorizontal: 16,
-    borderRadius: RADIUS,
-    backgroundColor: colors.accent,
-    boxShadow: colors.shadowButton,
+    borderRadius: RADIUS.control,
+    ...CURVE,
   },
+  primary: { backgroundColor: colors.action },
   danger: { backgroundColor: colors.danger },
-  secondary: { backgroundColor: colors.border, boxShadow: 'none' },
-  pressed: { opacity: 0.85, boxShadow: 'none' },
+  secondary: { backgroundColor: colors.border },
 });
 
 // kind: 'primary' | 'danger' | 'secondary'
 export const Button = ({
   title,
+  label = title,
   onPress,
   icon,
   kind = 'primary',
   isBusy = false,
+  disabled = false,
   style,
 }) => {
   const styles = useStyles(createStyles);
   const { colors } = useTheme();
-  const color = kind === 'secondary' ? 'accent' : 'background';
+  const color = kind === 'secondary' ? 'actionStrong' : 'background';
   return (
-    <Pressable
+    <PressableScale
       role="button"
-      aria-label={title}
+      aria-label={label}
       aria-busy={isBusy}
-      disabled={isBusy}
+      disabled={isBusy || disabled}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        styles[kind],
-        pressed && styles.pressed,
-        style,
-      ]}
+      style={[styles.button, styles[kind], style]}
     >
       {isBusy ? (
         <ActivityIndicator color={colors[color]} />
       ) : (
         <>
-          {icon && <Icon name={icon} color={color} />}
-          <AppText weight={500} color={color}>
+          {icon && <Icon name={icon} size={20} color={color} />}
+          <AppText weight={500} color={color} numberOfLines={1}>
             {title}
           </AppText>
         </>
       )}
-    </Pressable>
+    </PressableScale>
   );
 };
 
 export const TextButton = ({
   title,
+  label = title,
   onPress,
   icon,
-  weight = 400,
+  weight = 500,
   disabled = false,
   style,
 }) => (
   <Pressable
     role="button"
-    aria-label={title}
-    hitSlop={10}
+    aria-label={label}
     disabled={disabled}
     onPress={onPress}
     style={({ pressed }) => [
@@ -81,32 +78,43 @@ export const TextButton = ({
         alignItems: 'center',
         alignSelf: 'flex-start',
         gap: 8,
-        opacity: pressed ? 0.6 : 1,
+        minHeight: TAP,
+        opacity: pressed ? 0.5 : 1,
       },
       style,
     ]}
   >
-    {icon && <Icon name={icon} size={20} />}
-    <AppText weight={weight} color={disabled ? 'note' : 'accent'}>
+    {icon && <Icon name={icon} size={20} color="action" />}
+    <AppText weight={weight} color={disabled ? 'note' : 'action'}>
       {title}
     </AppText>
   </Pressable>
 );
 
-export const IconButton = ({ name, label, onPress, size, color, disabled }) => (
+export const IconButton = ({
+  name,
+  label,
+  onPress,
+  size = 22,
+  color = 'action',
+  disabled,
+  style,
+}) => (
   <Pressable
     role="button"
     aria-label={label}
-    hitSlop={8}
     disabled={disabled}
     onPress={onPress}
-    style={({ pressed }) => ({
-      minWidth: 28,
-      minHeight: 28,
-      alignItems: 'center',
-      justifyContent: 'center',
-      opacity: disabled ? 0.3 : pressed ? 0.6 : 1,
-    })}
+    style={({ pressed }) => [
+      {
+        width: TAP,
+        height: TAP,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.3 : pressed ? 0.5 : 1,
+      },
+      style,
+    ]}
   >
     <Icon name={name} size={size} color={color} />
   </Pressable>

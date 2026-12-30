@@ -119,26 +119,26 @@ export const getCurrentUser = async () => {
   }
 };
 
-export const updateUser = async ({
-  name,
-  email,
-  gender,
-  avatar,
-  oldPassword,
-  newPassword,
-}) => {
+// Можна передати лише ті поля, що змінилися
+export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
   const current = openSession().user;
   let credentials = {};
 
   if (newPassword) {
     if ((await hashPassword(oldPassword, current.salt)) !== current.password) {
-      throw new ApiError('The outdated password is incorrect', 'oldPassword');
+      throw new ApiError('The current password is incorrect', 'oldPassword');
     }
     const salt = createSalt();
     credentials = { salt, password: await hashPassword(newPassword, salt) };
   }
 
   const { db, user } = openSession();
+  const {
+    name = user.name,
+    email = user.email,
+    gender = user.gender,
+    avatar = user.avatar,
+  } = profile;
   const sameEmail = findByEmail(db, email);
   if (sameEmail && sameEmail.id !== user.id) {
     throw new ApiError('This email is already registered', 'email');
@@ -164,21 +164,23 @@ export const updateNorma = async norma => {
 
 // --- Вода ---
 
-export const getToday = async () => {
-  const { user, entries } = openSession();
-  const today = getDateKey();
+export const getDay = async (date = getDateKey()) => {
+  const { user, entries, normas } = openSession();
   const items = entries
-    .filter(({ date }) => date === today)
+    .filter(entry => entry.date === date)
     .sort((a, b) => a.time.localeCompare(b.time));
-  return { entries: items, ...summarize(items, user.norma) };
+  return {
+    date,
+    entries: items,
+    ...summarize(items, normas[date] ?? user.norma),
+  };
 };
 
-export const addEntry = async ({ amount, time }) => {
+export const addEntry = async ({ amount, time, date = getDateKey() }) => {
   const { db, user, entries, normas } = openSession();
-  const date = getDateKey();
   const entry = { id: createSalt(), date, time, amount };
   entries.push(entry);
-  normas[date] = user.norma;
+  normas[date] ??= user.norma; // минулий день лишається зі своєю нормою
   writeDb(db);
   return entry;
 };

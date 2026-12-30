@@ -20,7 +20,7 @@ export const Avatar = ({ name, avatar, size = 28 }) => {
       <AppText
         size={Math.round(size * 0.45)}
         weight={500}
-        color="accent"
+        color="actionStrong"
         allowFontScaling={false}
       >
         {[...name][0]?.toUpperCase()}

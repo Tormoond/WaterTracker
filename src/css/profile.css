@@ -1,0 +1,86 @@
+.profile-person {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-bottom: 28px;
+  text-align: center;
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 40px;
+}
+
+.profile-name {
+  max-width: 100%;
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  overflow-wrap: anywhere;
+}
+
+.profile-email {
+  max-width: 100%;
+  color: var(--note);
+  overflow-wrap: anywhere;
+}
+
+.profile-list {
+  overflow: hidden;
+}
+
+.profile-list + .profile-list {
+  margin-top: 16px;
+}
+
+.profile-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.profile-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color var(--transition);
+}
+
+.profile-link:active {
+  background-color: var(--border);
+}
+
+.profile-link:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-card);
+}
+
+.profile-link svg {
+  flex-shrink: 0;
+  color: var(--action);
+}
+
+.profile-link.is-danger,
+.profile-link.is-danger svg {
+  color: var(--danger);
+}
+
+.profile-value {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--note);
+}
+
+.profile-link .profile-arrow {
+  margin-left: auto;
+  color: var(--note);
+}
+
+.profile-value + .profile-arrow {
+  margin-left: 0;
+}

@@ -1,0 +1,111 @@
+/* --water-y — на скільки вода нижча за повну пляшку, в одиницях малюнка.
+   Значення ставить daily-handler.js */
+.bottle {
+  position: relative;
+  z-index: 1; /* пляшка й краплі вилітають за межі свого місця */
+  width: min(240px, 27vh);
+  min-width: 150px;
+  height: auto;
+  margin: 4px auto 12px;
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden; /* до падіння її на екрані немає */
+}
+
+.bottle.is-ready {
+  visibility: visible;
+}
+
+.bottle > *,
+.bottle-water {
+  transform-origin: 287px 515px;
+}
+
+.bottle-water {
+  transform: translateY(calc(var(--water-y) * 1px));
+}
+
+.bottle.is-ready .bottle-water {
+  transition: transform 1100ms var(--ease);
+}
+
+/* Бігунок веде воду слідом за пальцем */
+.is-dragging .bottle.is-ready .bottle-water {
+  transition: none;
+}
+
+.bottle-slosh {
+  transform-origin: 0 142px;
+}
+
+.bottle-wave {
+  fill: var(--accent);
+  fill-opacity: 0.3;
+  animation: wave-move 8s linear infinite;
+}
+
+.bottle-wave.is-back {
+  fill-opacity: 0.15;
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+
+@keyframes wave-move {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+/* Газ спливає від дна до поверхні води, скільки б її не було */
+.bottle-gas {
+  opacity: clamp(0, (341 - var(--water-y)) / 30, 1);
+}
+
+.bottle-gas circle {
+  fill: var(--accent);
+  fill-opacity: 0.45;
+  opacity: 0;
+  animation: gas-rise var(--time) var(--start) linear infinite;
+}
+
+.bottle-gas .is-ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 2.5;
+}
+
+@keyframes gas-rise {
+  12%,
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    /* пляшка нахилена, тож угору — це й трохи праворуч */
+    transform: translate(20px, calc((var(--water-y) - 344) * 1px));
+  }
+}
+
+.bottle-fountain {
+  opacity: 0;
+  transform-origin: 305px 84px;
+}
+
+.bottle-cap {
+  transform-origin: 304px 60px;
+}
+
+.bottle-drops {
+  fill: var(--muted);
+}
+
+.bottle-drops circle {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .bottle {
+    width: min(420px, 44vh);
+  }
+}

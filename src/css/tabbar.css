@@ -1,0 +1,89 @@
+/* Навігація телефона, як у застосунку. На ширших екранах її немає */
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background-color: var(--background);
+}
+
+.tabbar-link {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  align-content: center;
+  height: 60px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--note);
+}
+
+.tabbar-link[aria-current] {
+  color: var(--action);
+}
+
+.tabbar-link:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--radius-control);
+}
+
+.header-title {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  body[data-page='user'] {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+
+  /* Показуємо лише вибрану вкладку; доки JS не ввімкнувся — Today */
+  body[data-tab='history'] :is(.daily, .today, .profile),
+  body[data-tab='profile'] :is(.daily, .today, .month),
+  body:not([data-tab='history'], [data-tab='profile']) :is(.month, .profile) {
+    display: none;
+  }
+
+  /* На History і Profile замість логотипа — назва екрана */
+  :is([data-tab='history'], [data-tab='profile']) .logo {
+    display: none;
+  }
+
+  :is([data-tab='history'], [data-tab='profile']) .header-title {
+    display: block;
+    height: 52px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 52px;
+  }
+
+  .month .section-title {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .month-card {
+    margin-top: 0;
+  }
+
+  /* Меню користувача — це вкладка Profile */
+  .user-menu {
+    display: none;
+  }
+
+  body[data-page='user'] > .notification {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  .tabbar,
+  .profile {
+    display: none;
+  }
+}

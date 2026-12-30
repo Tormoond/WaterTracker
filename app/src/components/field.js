@@ -1,28 +1,30 @@
 import { useState } from 'react';
 import { Platform, TextInput, View } from 'react-native';
 import { useStyles, useTheme } from '../context/theme-context';
+import { CURVE, RADIUS, TAP } from '../theme';
 import { AppText } from './app-text';
 import { IconButton } from './button';
 
 const createStyles = colors => ({
   input: {
-    minHeight: 44,
-    paddingHorizontal: 10,
+    minHeight: 50,
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 6,
+    borderRadius: RADIUS.control,
+    ...CURVE,
     fontFamily: 'Roboto_400Regular',
     fontSize: 16,
-    color: colors.accent,
+    color: colors.main,
     backgroundColor: colors.background,
     // рамку браузера прибираємо: у нас своя
     ...(Platform.OS === 'web' && { outlineStyle: 'none' }),
   },
-  secure: { paddingRight: 44 },
+  secure: { paddingRight: TAP + 4 },
   focused: { borderColor: colors.accent },
-  invalid: { borderColor: colors.danger, color: colors.danger },
-  eye: { position: 'absolute', top: 8, right: 8 },
+  invalid: { borderColor: colors.danger },
+  eye: { position: 'absolute', top: 3, right: 3 },
 });
 
 export const ErrorText = ({ children, style }) =>
@@ -32,10 +34,10 @@ export const ErrorText = ({ children, style }) =>
     </AppText>
   ) : null;
 
-// labelProps — розмір і товщина підпису: у макеті вони різні
+// ref отримує саме поле: щоб перейти до нього кнопкою «Далі» на клавіатурі
 export const Field = ({
+  ref,
   label,
-  labelProps,
   error,
   isSecure = false,
   style,
@@ -48,11 +50,14 @@ export const Field = ({
 
   return (
     <View style={[{ gap: 8 }, style]}>
-      <AppText {...labelProps}>{label}</AppText>
+      <AppText size={15} weight={500}>
+        {label}
+      </AppText>
       <View>
         <TextInput
+          ref={ref}
           aria-label={label}
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.note}
           keyboardAppearance={name}
           maxFontSizeMultiplier={1.3}
           secureTextEntry={isHidden}
@@ -71,7 +76,6 @@ export const Field = ({
             <IconButton
               name={isHidden ? 'eye-slash' : 'eye'}
               label={isHidden ? 'Show password' : 'Hide password'}
-              size={18}
               onPress={() => setIsHidden(!isHidden)}
             />
           </View>
@@ -84,7 +88,7 @@ export const Field = ({
 
 export const EmailField = props => (
   <Field
-    placeholder="E-mail"
+    placeholder="name@example.com"
     keyboardType="email-address"
     autoCapitalize="none"
     autoCorrect={false}
@@ -94,11 +98,5 @@ export const EmailField = props => (
 );
 
 export const PasswordField = props => (
-  <Field
-    isSecure
-    placeholder="Password"
-    autoCapitalize="none"
-    autoCorrect={false}
-    {...props}
-  />
+  <Field isSecure autoCapitalize="none" autoCorrect={false} {...props} />
 );

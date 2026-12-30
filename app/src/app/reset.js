@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { requestReset } from '../api';
 import { AppText } from '../components/app-text';
@@ -10,7 +10,7 @@ import {
   Field,
   PasswordField,
 } from '../components/field';
-import { GuestScreen } from '../components/guest-screen';
+import { FormLink, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
 import {
@@ -20,8 +20,8 @@ import {
   checkRepeat,
 } from '../helpers/validate';
 
+const CODE_LENGTH = 6;
 const RESEND_PAUSE = 60 * 1000; // частіше сервер листів не надсилає
-const LABEL = { size: 18 };
 
 // Крок 1: пошта, на яку надіслати код
 const EmailStep = ({ email, setEmail, onSent }) => {
@@ -38,8 +38,7 @@ const EmailStep = ({ email, setEmail, onSent }) => {
         We will send a code to your email. Enter it to set a new password.
       </AppText>
       <EmailField
-        label="Enter your email"
-        labelProps={LABEL}
+        label="Email"
         value={email}
         error={errors.email}
         returnKeyType="send"
@@ -51,7 +50,11 @@ const EmailStep = ({ email, setEmail, onSent }) => {
       />
       <ErrorText>{errors.form}</ErrorText>
       <Button title="Send code" isBusy={isBusy} onPress={send} />
-      <TextButton title="Sign in" onPress={() => router.dismissTo('/signin')} />
+      <FormLink
+        text="Remember it?"
+        action="Sign in"
+        onPress={() => router.dismissTo('/signin')}
+      />
     </>
   );
 };
@@ -92,15 +95,20 @@ const ResendButton = ({ email }) => {
 const CodeStep = ({ email, onBack }) => {
   const { resetPassword } = useAuth();
   const { errors, isBusy, clearError, submit } = useForm();
+  const passwordRef = useRef(null);
+  const repeatRef = useRef(null);
   const [values, setValues] = useState({ code: '', password: '', repeat: '' });
 
   const bind = field => ({
-    labelProps: LABEL,
     value: values[field],
     error: errors[field],
     onChangeText: text => {
       setValues(current => ({ ...current, [field]: text }));
       clearError(field);
+      // код уведено повністю — далі пароль
+      if (field === 'code' && text.length === CODE_LENGTH) {
+        passwordRef.current?.focus();
+      }
     },
   });
 
@@ -124,21 +132,26 @@ const CodeStep = ({ email, onBack }) => {
           'It works for 15 minutes. Check the spam folder too.'}
       </AppText>
       <Field
-        label="Enter the code"
+        label="Code from the email"
         placeholder="000000"
         keyboardType="number-pad"
-        maxLength={6}
+        maxLength={CODE_LENGTH}
         autoComplete="one-time-code"
         {...bind('code')}
       />
       <PasswordField
-        label="Enter a new password"
+        ref={passwordRef}
+        label="New password"
+        placeholder="At least 8 characters"
         autoComplete="new-password"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => repeatRef.current?.focus()}
         {...bind('password')}
       />
       <PasswordField
+        ref={repeatRef}
         label="Repeat new password"
-        placeholder="Repeat password"
         autoComplete="new-password"
         returnKeyType="go"
         onSubmitEditing={save}
@@ -156,9 +169,9 @@ export default function ResetScreen() {
   const [email, setEmail] = useState('');
   const [isSent, setIsSent] = useState(false);
   return (
-    <GuestScreen>
-      <View style={{ gap: 16 }}>
-        <AppText size={26} line={32} weight={500} role="heading">
+    <GuestScreen onBack={() => router.dismissTo('/signin')}>
+      <View style={{ gap: 20 }}>
+        <AppText size={28} line={34} weight={700} role="heading">
           Password reset
         </AppText>
         {isSent ? (

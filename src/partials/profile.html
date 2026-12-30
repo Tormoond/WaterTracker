@@ -1,0 +1,53 @@
+<!-- Лише на телефоні; на ширших екранах те саме — у меню в шапці -->
+<section class="profile" aria-labelledby="profile-title">
+  <h2 class="visually-hidden" id="profile-title">Profile</h2>
+  <div class="profile-person">
+    <span class="avatar profile-avatar js-user-avatar" aria-hidden="true"></span>
+    <p class="profile-name js-user-name"></p>
+    <p class="profile-email js-user-email"></p>
+  </div>
+  <ul class="card profile-list">
+    <li>
+      <button class="profile-link" type="button" data-modal-open="norma">
+        <svg width="22" height="22" aria-hidden="true">
+          <use href="./img/icons.svg#icon-drop"></use>
+        </svg>
+        Daily norma
+        <span class="profile-value js-daily-norma"></span>
+        <svg class="profile-arrow" width="14" height="14" aria-hidden="true">
+          <use href="./img/icons.svg#icon-chevron-right"></use>
+        </svg>
+      </button>
+    </li>
+    <li>
+      <button class="profile-link" type="button" data-modal-open="profile">
+        <svg width="22" height="22" aria-hidden="true">
+          <use href="./img/icons.svg#icon-edit"></use>
+        </svg>
+        Edit profile
+        <svg class="profile-arrow" width="14" height="14" aria-hidden="true">
+          <use href="./img/icons.svg#icon-chevron-right"></use>
+        </svg>
+      </button>
+    </li>
+    <li>
+      <button class="profile-link" type="button" data-modal-open="password">
+        <svg width="22" height="22" aria-hidden="true">
+          <use href="./img/icons.svg#icon-lock"></use>
+        </svg>
+        Change password
+        <svg class="profile-arrow" width="14" height="14" aria-hidden="true">
+          <use href="./img/icons.svg#icon-chevron-right"></use>
+        </svg>
+      </button>
+    </li>
+  </ul>
+  <div class="card profile-list">
+    <button class="profile-link is-danger" type="button" data-modal-open="logout">
+      <svg width="22" height="22" aria-hidden="true">
+        <use href="./img/icons.svg#icon-logout"></use>
+      </svg>
+      Log out
+    </button>
+  </div>
+</section>

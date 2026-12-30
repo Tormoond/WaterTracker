@@ -1,0 +1,76 @@
+.entries {
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.entries-item {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+
+.entries-item + .entries-item {
+  border-top: 1px solid var(--border);
+}
+
+/* Увесь рядок відкриває редагування */
+.entries-link {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding-left: 16px;
+  text-align: left;
+  transition: background-color var(--transition);
+}
+
+.entries-link:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-control);
+}
+
+.entries-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.entries-amount {
+  min-width: 72px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.entries-time {
+  font-size: 15px;
+  color: var(--note);
+}
+
+.entries-delete {
+  color: var(--note);
+}
+
+.entries-empty {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--note);
+}
+
+.entries-empty b {
+  font-weight: 500;
+  color: var(--main);
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .entries-link:hover {
+    background-color: var(--border);
+  }
+
+  .entries-delete:hover {
+    color: var(--danger);
+  }
+}

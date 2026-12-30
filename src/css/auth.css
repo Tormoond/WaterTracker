@@ -14,28 +14,34 @@
 
 .auth-form {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 .auth-title {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 32px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
 }
 
-.auth-link {
+.auth-forgot {
   justify-self: start;
-  color: var(--accent);
-  transition: color var(--transition);
+  margin: -20px 0 -8px;
 }
 
-.auth-link:hover {
-  color: var(--warning);
-}
-
-.auth-link:disabled {
+.auth-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
   color: var(--note);
-  cursor: default;
+}
+
+.auth-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
 }
 
 .auth-text {
@@ -63,24 +69,24 @@
   }
 
   .auth-container {
-    min-height: 560px;
+    min-height: 600px;
   }
 }
 
 @media (min-width: 1280px) {
   .auth-section {
-    padding: 68px 0 40px;
+    padding: 48px 0 40px;
   }
 
   .auth-container {
     justify-content: center;
-    min-height: 620px;
+    min-height: 640px;
   }
 
   .auth-form {
     width: 384px;
     margin-left: 728px;
-    margin-bottom: 120px;
+    margin-bottom: 80px;
   }
 
   .auth-bottle {

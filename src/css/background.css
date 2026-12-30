@@ -1,27 +1,73 @@
 .background {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -2;
   overflow: hidden;
   pointer-events: none;
 }
 
-.background-bubbles {
+/* Бульбашки без кінця спливають, як у газованій воді.
+   --start — де бульбашка на початку: 0 — низ, 1 — верх */
+.bubble {
   position: absolute;
-  top: 108px;
-  left: 0;
-  width: 100%;
-  height: auto;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  background-color: var(--color, var(--decor));
+  opacity: 0.5;
+  transform: translateY(calc((1 - var(--start)) * 100vh));
+  animation: bubble-rise var(--time) linear infinite;
+  animation-delay: calc(var(--time) * var(--start) * -1);
 }
 
-@media (min-width: 768px) {
-  .background-bubbles {
-    top: 90px;
+@keyframes bubble-rise {
+  from {
+    transform: translate(0, 100vh) scale(0.8);
+  }
+
+  25% {
+    transform: translate(6px, 75vh) scale(0.85);
+  }
+
+  50% {
+    transform: translate(0, 50vh) scale(0.9);
+  }
+
+  75% {
+    transform: translate(-6px, 25vh) scale(0.95);
+  }
+
+  to {
+    transform: translate(0, -60px) scale(1);
   }
 }
 
-@media (min-width: 1280px) {
-  .background-bubbles {
-    top: 109px;
-  }
+.bubble:nth-child(1) { --x: 94%; --size: 50px; --start: 0.93; --time: 14s; }
+.bubble:nth-child(2) { --x: 8%; --size: 24px; --start: 0.86; --time: 17s; }
+.bubble:nth-child(3) { --x: 69%; --size: 16px; --start: 0.8; --time: 21s; }
+.bubble:nth-child(4) { --x: 86%; --size: 24px; --start: 0.68; --time: 16s; }
+.bubble:nth-child(5) { --x: 17%; --size: 32px; --start: 0.52; --time: 14s; }
+.bubble:nth-child(6) { --x: 93%; --size: 24px; --start: 0.3; --time: 17s; }
+.bubble:nth-child(7) { --x: 6%; --size: 38px; --start: 0.16; --time: 13s; }
+.bubble:nth-child(8) { --x: 47%; --size: 26px; --start: 0.03; --time: 16s; }
+.bubble:nth-child(9) { --x: 84%; --size: 32px; --start: 0.06; --time: 14s; }
+.bubble:nth-child(10) { --x: 32%; --size: 8px; --start: 0.4; --time: 21s; }
+.bubble:nth-child(11) { --x: 36%; --size: 10px; --start: 0.22; --time: 22s; }
+.bubble:nth-child(12) { --x: 58%; --size: 8px; --start: 0.62; --time: 20s; }
+.bubble:nth-child(13) { --x: 77%; --size: 7px; --start: 0.47; --time: 25s; }
+.bubble:nth-child(14) { --x: 12%; --size: 9px; --start: 0.7; --time: 21s; }
+.bubble:nth-child(15) { --x: 53%; --size: 7px; --start: 0.9; --time: 26s; }
+.bubble:nth-child(16) { --x: 97%; --size: 8px; --start: 0.12; --time: 20s; }
+
+/* кільця */
+.bubble:nth-child(4n + 1) {
+  border: 2px solid var(--decor);
+  background: none;
+}
+
+.bubble:nth-child(3n + 2) {
+  --color: var(--accent-soft);
 }

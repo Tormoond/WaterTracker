@@ -1,0 +1,22 @@
+.day-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+
+.day-summary dt {
+  font-size: 13px;
+  color: var(--note);
+}
+
+.day-summary dd {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-modal .entries {
+  margin-bottom: 20px;
+}

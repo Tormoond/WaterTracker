@@ -1,31 +1,37 @@
+import { useRef } from 'react';
+import { View } from 'react-native';
 import { AppModal } from '../components/app-modal';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
 import { ErrorText } from '../components/field';
 import { useForm } from '../helpers/use-form';
 
-// Для видалення запису й виходу
+// Для видалення запису, зменшення води й виходу
 export const ConfirmModal = ({ title, text, action, onConfirm, onClose }) => {
+  const sheet = useRef(null);
   const { errors, isBusy, submit } = useForm();
+  const confirm = () =>
+    submit({}, async () => {
+      await onConfirm();
+      sheet.current?.close(); // після виходу вікна вже немає
+    });
   return (
-    <AppModal title={title} onClose={onClose}>
-      <AppText size={18} weight={500}>
-        {text}
-      </AppText>
-      <ErrorText style={{ marginTop: 12 }}>{errors.form}</ErrorText>
-      <Button
-        title={action}
-        kind="danger"
-        isBusy={isBusy}
-        onPress={() => submit({}, onConfirm)}
-        style={{ marginTop: 24 }}
-      />
-      <Button
-        title="Cancel"
-        kind="secondary"
-        onPress={onClose}
-        style={{ marginTop: 16 }}
-      />
+    <AppModal ref={sheet} title={title} onClose={onClose}>
+      <View style={{ gap: 12 }}>
+        <AppText style={{ marginBottom: 8 }}>{text}</AppText>
+        <ErrorText>{errors.form}</ErrorText>
+        <Button
+          title={action}
+          kind="danger"
+          isBusy={isBusy}
+          onPress={confirm}
+        />
+        <Button
+          title="Cancel"
+          kind="secondary"
+          onPress={() => sheet.current.close()}
+        />
+      </View>
     </AppModal>
   );
 };

@@ -7,6 +7,7 @@ import './js/password-toggle';
 import './js/modal';
 
 // Auth
+import './js/still-bottle';
 import './js/sign-in-handler';
 import './js/sign-up-handler';
 import './js/reset-password-handler';

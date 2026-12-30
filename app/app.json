@@ -14,8 +14,9 @@
     "android": {
       "package": "com.watertracker.app",
       "adaptiveIcon": {
-        "backgroundColor": "#e8f0ff",
-        "foregroundImage": "./assets/android-icon-foreground.png"
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
     "web": {

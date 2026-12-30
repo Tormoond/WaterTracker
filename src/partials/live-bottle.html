@@ -1,29 +1,52 @@
-<!-- Падіння, хлюпання й фонтан — js/live-bottle.js, рівень води — css/live-bottle.css -->
+<!-- Падіння, сплеск і фонтан — js/live-bottle.js, рівень води — css/live-bottle.css.
+     splash-back, splash-front і fountain.webp — кадри одного руху, як у кіноплівці -->
 <svg class="bottle js-bottle" viewBox="0 0 574 548" aria-hidden="true">
   <defs>
     <clipPath id="bottle-tank">
-      <path d="M373.11 147.07a36 36 0 0 1 9.6 27.52l-9.98 121.13a18.9 18.9 0 0 1-9.77 15.03l-11.62 6.4 10.4 8.23a19 19 0 0 1 7.18 16.41l-12.74 154.43a19 19 0 0 1-6.63 12.9 19 19 0 0 1-13.84 4.45l-131.37-10.75a19.1 19.1 0 0 1-16.62-13.07 19 19 0 0 1-.87-7.36l12.74-154.42a18.9 18.9 0 0 1 9.76-15.05l11.61-6.41-10.33-8.22a19 19 0 0 1-7.17-16.41l10-121.12a36 36 0 0 1 13.97-25.59L258 110Q269 101 271 80L338 86Q337 103 344 114Z" />
+      <path d="M333.0 92.9L332.5 98.8L332.0 104.8L331.5 110.7L331.4 116.6L332.7 122.7L335.4 128.9L339.1 135.2L343.5 141.5L348.6 147.9L354.0 154.3L359.4 160.7L364.7 167.1L369.5 173.5L373.5 179.8L376.4 186.0L376.9 192.0L375.5 197.9L377.0 204.0L376.5 209.9L376.0 215.8L375.6 221.8L375.1 227.7L374.6 233.6L374.1 239.5L373.6 245.5L373.1 251.4L372.6 257.3L372.1 263.3L371.6 269.2L369.1 275.0L369.5 281.0L369.5 286.9L367.9 292.8L365.4 298.5L361.9 304.2L358.2 309.9L355.3 315.6L354.4 321.5L355.7 327.6L358.4 333.8L361.0 340.0L362.9 346.1L363.8 352.1L364.0 358.1L361.4 363.9L362.9 370.0L362.9 375.9L362.0 381.8L358.7 387.5L361.0 393.7L360.9 399.6L360.0 405.5L356.8 411.2L359.1 417.4L359.0 423.4L358.1 429.3L354.8 435.0L357.1 441.1L357.0 447.1L356.2 453.0L352.9 458.7L355.2 464.8L355.1 470.8L354.2 476.7L350.9 482.4L353.5 488.6Q351.3 510.3 331.8 515.6Q267.5 517.3 204.3 505.2Q185.9 496.7 186.9 478.9L188.2 473.0L190.4 467.2L188.4 461.1L188.8 455.1L190.6 449.3L192.4 443.5L190.3 437.4L190.8 431.4L192.6 425.6L194.3 419.8L192.3 413.6L192.7 407.7L194.5 401.9L196.3 396.1L194.2 389.9L194.7 384.0L196.5 378.2L198.2 372.3L196.2 366.2L196.6 360.3L198.5 354.5L199.0 348.5L198.6 342.5L199.9 336.7L202.1 330.9L205.3 325.2L209.1 319.5L212.3 313.8L214.0 308.0L213.3 301.9L211.0 295.8L208.2 289.6L206.0 283.4L204.8 277.4L204.5 271.4L206.6 265.6L205.9 259.5L205.4 253.5L205.9 247.6L206.4 241.7L206.8 235.7L207.3 229.8L207.8 223.9L208.3 218.0L208.8 212.0L209.3 206.1L209.8 200.2L210.3 194.2L211.0 188.3L213.8 182.6L212.6 176.5L215.3 170.8L219.6 165.2L224.8 159.6L230.8 154.1L237.1 148.7L243.5 143.3L249.8 137.8L255.7 132.3L260.9 126.8L265.3 121.2L268.5 115.5L270.3 109.6L270.9 103.7L271.4 97.8L271.8 91.9Z" />
     </clipPath>
+    <linearGradient id="bottle-water" gradientUnits="userSpaceOnUse" x1="0" y1="138" x2="0" y2="500">
+      <stop class="bottle-water-top" offset="0" />
+      <stop class="bottle-water-high" offset="0.12" />
+      <stop class="bottle-water-low" offset="0.5" />
+      <stop class="bottle-water-bottom" offset="1" />
+    </linearGradient>
+    <radialGradient id="bottle-drop" cx="0.38" cy="0.3" r="0.75">
+      <stop class="bottle-drop-light" offset="0" />
+      <stop class="bottle-drop-body" offset="0.45" />
+      <stop class="bottle-drop-edge" offset="1" />
+    </radialGradient>
   </defs>
-  <use class="js-bottle-shadow" href="./img/decor.svg#bottle-shadow"></use>
-  <use class="js-bottle-splash-back" href="./img/decor.svg#bottle-splash-back"></use>
-  <g class="js-bottle-body">
-    <use href="./img/decor.svg#bottle-body"></use>
-    <g clip-path="url(#bottle-tank)">
-      <g class="bottle-water js-bottle-water">
-        <g class="bottle-slosh js-bottle-slosh">
-          <path class="bottle-wave is-back" d="M0 139q50-8 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V560H0Z" />
-        </g>
-        <g class="bottle-slosh js-bottle-slosh">
-          <path class="bottle-wave" d="M0 142q50-8 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V560H0Z" />
-        </g>
-      </g>
-      <g class="bottle-gas js-bottle-gas"></g>
-    </g>
-    <use href="./img/decor.svg#bottle-shade"></use>
-    <use class="bottle-fountain js-bottle-fountain" href="./img/decor.svg#bottle-fountain" x="221" y="-18" width="168" height="102"></use>
-    <use class="bottle-cap js-bottle-cap" href="./img/decor.svg#bottle-cap"></use>
+  <g class="bottle-splash js-bottle-splash">
+    <svg x="-12" y="292" width="560" height="270" viewBox="0 0 440 212" overflow="hidden">
+      <image class="js-bottle-splash-back" href="./img/scene/splash-back.webp" width="1760" height="848" />
+    </svg>
   </g>
-  <use class="js-bottle-splash-front" href="./img/decor.svg#bottle-splash-front"></use>
+  <g class="bottle-float">
+    <g class="js-bottle-body">
+      <image href="./img/scene/bottle-back.webp" width="574" height="548" />
+      <g clip-path="url(#bottle-tank)">
+        <g class="bottle-water js-bottle-water">
+          <g class="bottle-slosh js-bottle-slosh">
+            <path class="bottle-wave is-back" d="M0 134q50-10 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V640H0Z" />
+          </g>
+          <g class="bottle-slosh js-bottle-slosh">
+            <path class="bottle-wave" d="M0 142q50-8 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V640H0Z" />
+          </g>
+        </g>
+        <g class="bottle-gas js-bottle-gas"></g>
+      </g>
+      <image href="./img/scene/bottle-front.webp" width="574" height="548" />
+      <svg x="103" y="-200" width="400" height="380" viewBox="0 0 340 323" overflow="hidden">
+        <image class="bottle-frames js-bottle-fountain" href="./img/scene/fountain.webp" width="1700" height="1292" />
+      </svg>
+      <image class="bottle-cap js-bottle-cap" href="./img/scene/bottle-cap.webp" width="574" height="548" />
+    </g>
+  </g>
+  <g class="bottle-splash js-bottle-splash">
+    <svg x="-12" y="292" width="560" height="270" viewBox="0 0 440 212" overflow="hidden">
+      <image class="js-bottle-splash-front" href="./img/scene/splash-front.webp" width="1760" height="848" />
+    </svg>
+  </g>
   <g class="bottle-drops js-bottle-drops"></g>
 </svg>

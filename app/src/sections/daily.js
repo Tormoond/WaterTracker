@@ -12,11 +12,11 @@ import { AnimatedBottle, toLevel } from '../components/animated-bottle';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
 import { PressableScale } from '../components/pressable-scale';
-import { Scene } from '../components/scene';
+import { getShore, Scene, SceneFront } from '../components/scene';
 import { Skeleton } from '../components/skeleton';
 import { Icon } from '../components/svg';
 import { WaterSlider } from '../components/water-slider';
-import { useStyles } from '../context/theme-context';
+import { useStyles, useTheme } from '../context/theme-context';
 import { formatLiters, formatToday, getVessel } from '../helpers/format';
 import { success, tick } from '../helpers/haptics';
 import { CURVE, EASE, GAP, HEADER, MAX_WIDTH, RADIUS } from '../theme';
@@ -35,7 +35,7 @@ const createStyles = colors => ({
   },
   digits: { fontVariant: ['tabular-nums'] },
   status: { minHeight: 28, justifyContent: 'center' },
-  bottle: { alignItems: 'center', marginTop: 4, paddingBottom: 12 },
+  bottle: { alignItems: 'center', marginTop: 4 },
   norma: {
     paddingVertical: 10,
     paddingHorizontal: 16,
@@ -119,12 +119,13 @@ export const Daily = ({
   onGoal,
 }) => {
   const styles = useStyles(createStyles);
+  const { colors } = useTheme();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const percent = day?.percent ?? 0;
   const level = useSharedValue(toLevel(0));
   const position = useSharedValue(0);
-  const sun = useSharedValue(0); // сходить повільніше за бігунок
+  const light = useSharedValue(0); // сходить повільніше за бігунок
   const [dragTotal, setDragTotal] = useState(null); // мл, доки рухаємо
   const [isSaving, setIsSaving] = useState(false);
   const [settleKey, setSettleKey] = useState(0);
@@ -132,11 +133,11 @@ export const Daily = ({
 
   useEffect(() => {
     position.value = withTiming(percent, { duration: 500 });
-    sun.value = withTiming(percent, {
+    light.value = withTiming(percent, {
       duration: 1100,
       easing: Easing.bezier(...EASE),
     });
-  }, [position, sun, percent, settleKey]);
+  }, [position, light, percent, settleKey]);
 
   useEffect(() => {
     isMounted.current = true;
@@ -147,7 +148,7 @@ export const Daily = ({
 
   const move = shown => {
     position.value = shown;
-    sun.value = shown;
+    light.value = shown;
     level.value = toLevel(shown);
   };
   // Норму перевиконано, а бігунок праворуч: це не зміна
@@ -194,7 +195,7 @@ export const Daily = ({
       <View>
         <Scene
           bottle={bottleWidth}
-          level={sun}
+          level={light}
           isFull={isFull}
           style={{
             top: -(insets.top + HEADER + 12),
@@ -246,7 +247,10 @@ export const Daily = ({
           {day && change === 0 && <Status {...day} />}
           {!day && !hasError && <Skeleton width={160} height={16} />}
         </View>
-        <View style={styles.bottle} aria-hidden>
+        <View
+          style={[styles.bottle, { paddingBottom: getShore(bottleWidth) }]}
+          aria-hidden
+        >
           <AnimatedBottle
             width={bottleWidth}
             percent={percent}
@@ -260,6 +264,11 @@ export const Daily = ({
             }}
           />
         </View>
+        <SceneFront
+          bottle={bottleWidth}
+          color={colors.background}
+          style={{ right: -side, left: -side }}
+        />
       </View>
       <View style={styles.card}>
         <WaterSlider

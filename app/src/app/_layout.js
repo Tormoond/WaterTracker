@@ -7,9 +7,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { AnimatedBottle } from '../components/animated-bottle';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
-import { Bottle } from '../components/svg';
 import { AuthProvider, useAuth } from '../context/auth-context';
 import { ThemeProvider, useTheme } from '../context/theme-context';
 import { ToastProvider } from '../context/toast-context';
@@ -32,7 +32,7 @@ const Connection = ({ text, onRetry }) => {
         backgroundColor: colors.background,
       }}
     >
-      <Bottle width={218} />
+      <AnimatedBottle width={218} percent={100} isCalm />
       <AppText size={18} weight={500} style={{ textAlign: 'center' }}>
         {text}
       </AppText>

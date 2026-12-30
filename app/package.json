@@ -31,7 +31,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "svg": "node scripts/build-svg.js",
+    "assets": "node scripts/build-assets.js",
     "apk": "node scripts/check-server.js && npx eas-cli@latest build --platform android --profile preview"
   },
   "private": true

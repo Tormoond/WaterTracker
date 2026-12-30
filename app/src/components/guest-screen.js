@@ -7,11 +7,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GAP, HEADER, MAX_WIDTH, TAP } from '../theme';
+import { useTheme } from '../context/theme-context';
+import { AnimatedBottle } from './animated-bottle';
 import { AppText } from './app-text';
 import { Background } from './background';
 import { Header } from './header';
-import { Scene } from './scene';
-import { Bottle } from './svg';
+import { getShore, Scene, SceneFront } from './scene';
 
 const PADDING = 24; // над вмістом і під ним
 
@@ -47,10 +48,13 @@ export const GuestScreen = ({ onBack, children }) => {
   );
 };
 
-// Повна пляшка, а за нею сонце. isGround — унизу екрана, під формою
+// Повна пляшка в мальованому морі. На першому екрані вона падає у воду,
+// а isGround — унизу екрана, під формою, — спокійно стоїть
 export const GuestHero = ({ width, isGround = false }) => {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
+  const shore = getShore(width) + (isGround ? insets.bottom : 0);
   const side = Math.max(window.width - MAX_WIDTH, 0) / 2 + GAP;
   const place = isGround
     ? {
@@ -58,14 +62,16 @@ export const GuestHero = ({ width, isGround = false }) => {
         justifyContent: 'flex-end',
         minHeight: width * 1.25,
         marginBottom: -(insets.bottom + PADDING),
-        paddingBottom: insets.bottom + 12,
       }
-    : { marginBottom: 28, paddingBottom: 12 };
+    : { marginBottom: 28 };
   return (
-    <View style={[{ alignItems: 'center' }, place]} aria-hidden>
+    <View
+      style={[{ alignItems: 'center', paddingBottom: shore }, place]}
+      aria-hidden
+    >
       <Scene
         bottle={width}
-        lift={isGround ? insets.bottom : 0}
+        shore={shore}
         isGround={isGround}
         style={{
           top: isGround ? 0 : -(insets.top + HEADER + PADDING),
@@ -74,10 +80,13 @@ export const GuestHero = ({ width, isGround = false }) => {
           left: -side,
         }}
       />
-      {/* у браузері без обгортки пляшка опинилася б під небом */}
-      <View>
-        <Bottle width={width} />
-      </View>
+      <AnimatedBottle width={width} percent={100} isCalm={isGround} />
+      <SceneFront
+        bottle={width}
+        shore={shore}
+        color={isGround ? colors.sea : colors.background}
+        style={{ right: -side, left: -side }}
+      />
     </View>
   );
 };

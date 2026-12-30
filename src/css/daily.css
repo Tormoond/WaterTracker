@@ -1,6 +1,6 @@
 .daily {
   /* Значення ставить daily-handler.js */
-  --level: 0; /* бігунок і сонце: 1 — норму виконано */
+  --level: 0; /* бігунок і світло за пляшкою: 1 — норму виконано */
   --water-y: 388; /* вода: 0 — пляшка повна */
   --bottle: clamp(150px, 31vh, 270px);
 }
@@ -10,9 +10,10 @@
 }
 
 /* На телефоні небо йде від краю до краю й заходить під шапку */
-.daily-hero .scene {
-  inset: -66px calc(-1 * max(20px, env(safe-area-inset-right))) 0
+.daily-hero {
+  --scene-inset: -66px calc(-1 * max(20px, env(safe-area-inset-right))) 0
     calc(-1 * max(20px, env(safe-area-inset-left)));
+  --scene-water: var(--background);
 }
 
 .daily-date {
@@ -237,7 +238,6 @@
 @media (min-width: 768px) {
   .daily {
     --bottle: clamp(200px, 40vh, 380px);
-    --scene-water: var(--sea);
 
     position: relative;
     padding: 28px;
@@ -252,8 +252,12 @@
     background-color: var(--sea);
   }
 
+  .daily-hero {
+    --scene-inset: -28px -28px 0;
+    --scene-water: var(--sea);
+  }
+
   .daily-hero .scene {
-    inset: -28px -28px 0;
     border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
 

@@ -4,7 +4,14 @@ import { useTheme } from '../context/theme-context';
 import { GAP, HEADER } from '../theme';
 import { AppText } from './app-text';
 import { IconButton } from './button';
-import { Icon } from './svg';
+import { Logo } from './logo';
+
+const NAME = {
+  size: 18,
+  line: 19,
+  weight: 700,
+  style: { letterSpacing: -0.36 },
+};
 
 // title — назва екрана; без неї — логотип. onBack додає кнопку «Назад»
 export const Header = ({ title, onBack }) => {
@@ -47,12 +54,15 @@ export const Header = ({ title, onBack }) => {
             flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 4,
+            gap: 8,
           }}
         >
-          <Icon name="logo" size={48} />
-          <AppText size={13} line={15} weight={700} color="actionStrong">
-            {'TRACKER\nOF WATER'}
+          <Logo size={44} />
+          <AppText {...NAME}>
+            {'Tracker\n'}
+            <AppText {...NAME} color="actionStrong">
+              of Water
+            </AppText>
           </AppText>
         </View>
       )}

@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
   useAnimatedProps,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -12,26 +13,37 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
-import { useTheme } from '../context/theme-context';
+import Svg, {
+  Circle,
+  ClipPath,
+  Defs,
+  G,
+  LinearGradient,
+  Path,
+  RadialGradient,
+  Stop,
+} from 'react-native-svg';
+import { bottle, films } from '../assets/scene';
+import { tank } from '../assets/svg';
 import { useClock } from '../helpers/use-clock';
-import { BottleLayer } from './svg';
+import { WATER } from '../theme';
+import { Frames, Painting } from './painting';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 // Розміри всередині малюнка (viewBox 574×548)
 const VIEW_WIDTH = 574;
 const VIEW_HEIGHT = 548;
-const NECK = { x: 305, y: 84 };
-const BASE = { x: 287, y: 515 };
+const NECK = { x: 303, y: 88 };
+const BASE = { x: 268, y: 505 };
 // Рівень води: чим менший y, тим вище
 const EMPTY_Y = 530;
 const BOTTOM_Y = 513;
 const FULL_Y = 142;
 const NECK_Y = 74;
-// Місце для води: внутрішній контур пляшки разом із горловиною
-const TANK =
-  'M373.11 147.07a36 36 0 0 1 9.6 27.52l-9.98 121.13a18.9 18.9 0 0 1-9.77 15.03l-11.62 6.4 10.4 8.23a19 19 0 0 1 7.18 16.41l-12.74 154.43a19 19 0 0 1-6.63 12.9 19 19 0 0 1-13.84 4.45l-131.37-10.75a19.1 19.1 0 0 1-16.62-13.07 19 19 0 0 1-.87-7.36l12.74-154.42a18.9 18.9 0 0 1 9.76-15.05l11.61-6.41-10.33-8.22a19 19 0 0 1-7.17-16.41l10-121.12a36 36 0 0 1 13.97-25.59L258 110Q269 101 271 80L338 86Q337 103 344 114Z';
+// Де в малюнку лежать кадри сплеску й фонтана
+const SPLASH = { x: -12, y: 292, width: 560, height: 270 };
+const FOUNTAIN = { x: 103, y: -200, width: 400, height: 380 };
 
 const START = 300; // мс; заставка чи значок оновлення встигає зникнути
 const FALL = 520;
@@ -39,6 +51,8 @@ const LANDED = START + FALL;
 const POUR = 650; // за скільки вода доходить до горловини
 const CALM_WAVE = 4;
 const GOAL_TIME = 3000; // скільки триває фонтан
+const LOAD_TIME = 5000; // довше на малюнки не чекаємо
+const TURN = Math.PI * 2;
 
 export const toLevel = percent =>
   percent > 0 ? BOTTOM_Y - ((BOTTOM_Y - FULL_Y) * percent) / 100 : EMPTY_Y;
@@ -91,6 +105,8 @@ const GAS = [
   gas(326, 3, 0.7, 17),
 ];
 
+// Смуга води від поверхні й нижче за дно: скільки б її не було,
+// кольори лежать на тій самій глибині
 const getWave = (y, height, phase) => {
   'worklet';
   let d = '';
@@ -98,17 +114,16 @@ const getWave = (y, height, phase) => {
     const top = y + height * Math.sin(x / 32 + phase);
     d += `${d ? 'L' : 'M'}${x} ${top.toFixed(1)}`;
   }
-  return `${d}L400 540L160 540Z`;
+  return `${d}V${y + 498}H160Z`;
 };
 
 // Бульбашка спливає від дна до поверхні води, скільки б її не було
 const Bubble = ({ scale, level, clock, x, size, start, laps, isRing }) => {
-  const { colors } = useTheme();
   const animatedStyle = useAnimatedStyle(() => {
     const way = (start + clock.value * laps) % 1;
     const depth = BUBBLES_Y - level.value;
     const rise = way * Math.max(depth - 12, 0);
-    const swing = Math.sin((way * 3 + start) * Math.PI * 2) * 5;
+    const swing = Math.sin((way * 3 + start) * TURN) * 5;
     return {
       opacity:
         interpolate(way, [0, 0.12, 0.85, 1], [0, 1, 1, 0]) *
@@ -131,22 +146,30 @@ const Bubble = ({ scale, level, clock, x, size, start, laps, isRing }) => {
           height: size,
           borderRadius: size / 2,
         },
-        isRing
-          ? { borderWidth: 1, borderColor: colors.bubbleRing }
-          : { backgroundColor: colors.bubble },
+        isRing ? styles.ring : styles.bubble,
         animatedStyle,
       ]}
     />
   );
 };
 
-const Water = ({ width, height, level, wave, phase }) => {
-  const { colors } = useTheme();
+const Water = ({ width, height, level, wave, phase, clock }) => {
+  const id = useId(); // у браузері на сторінці може бути дві пляшки
+  // Спокійна вода теж пливе. Двадцять кадрів на секунду їй досить,
+  // а телефон менше працює
+  const tide = useDerivedValue(
+    () => (Math.floor(clock.value * 1200) / 1200) * TURN
+  );
   const frontProps = useAnimatedProps(() => ({
-    d: getWave(level.value, wave.value, phase.value),
+    d: getWave(level.value, wave.value, phase.value + tide.value * 8),
   }));
+  // поверхня води, яку видно трохи згори
   const backProps = useAnimatedProps(() => ({
-    d: getWave(level.value - 3, wave.value * 1.3, 2 - phase.value),
+    d: getWave(
+      level.value - 8,
+      wave.value * 1.25,
+      2 - phase.value - tide.value * 5
+    ),
   }));
   return (
     <Svg
@@ -155,20 +178,28 @@ const Water = ({ width, height, level, wave, phase }) => {
       viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
     >
       <Defs>
-        <ClipPath id="tank">
-          <Path d={TANK} />
+        <ClipPath id={`${id}tank`}>
+          <Path d={tank} />
         </ClipPath>
+        <LinearGradient id={`${id}water`} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={WATER.top} />
+          <Stop offset="0.09" stopColor={WATER.high} />
+          <Stop offset="0.36" stopColor={WATER.low} />
+          <Stop offset="0.72" stopColor={WATER.bottom} />
+        </LinearGradient>
       </Defs>
-      <G clipPath="url(#tank)">
+      <G clipPath={`url(#${id}tank)`}>
         <AnimatedPath
           animatedProps={backProps}
-          fill={colors.accent}
-          fillOpacity={0.15}
+          fill={WATER.crest}
+          fillOpacity={0.6}
         />
         <AnimatedPath
           animatedProps={frontProps}
-          fill={colors.accent}
-          fillOpacity={0.3}
+          fill={`url(#${id}water)`}
+          fillOpacity={0.86}
+          stroke={WATER.crest}
+          strokeWidth={2.5}
         />
       </G>
     </Svg>
@@ -177,7 +208,7 @@ const Water = ({ width, height, level, wave, phase }) => {
 
 // progress іде від 0 до 1; крапля летить угору й падає до рівня floor
 const Drop = ({ width, from, floor, progress, speedX, speedY, size }) => {
-  const { colors } = useTheme();
+  const id = useId();
   const scale = width / VIEW_WIDTH;
   const animatedStyle = useAnimatedStyle(() => {
     const time = progress.value;
@@ -200,33 +231,45 @@ const Drop = ({ width, from, floor, progress, speedX, speedY, size }) => {
           position: 'absolute',
           left: from.x * scale - size / 2,
           top: from.y * scale - size / 2,
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: colors.muted,
         },
         animatedStyle,
       ]}
-    />
+    >
+      <Svg width={size} height={size} viewBox="0 0 10 10">
+        <Defs>
+          <RadialGradient id={id} cx="0.38" cy="0.3" r="0.75">
+            <Stop offset="0" stopColor="#ffffff" />
+            <Stop offset="0.45" stopColor={WATER.high} />
+            <Stop offset="1" stopColor={WATER.bottom} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={5} cy={5} r={5} fill={`url(#${id})`} />
+      </Svg>
+    </Animated.View>
   );
 };
 
 // level — рівень води (shared value), його також змінює бігунок.
-// isReady — дані завантажено. Нове значення fallKey кидає пляшку ще раз,
+// isReady — дані завантажено. isCalm — пляшка стоїть у воді, а не падає.
+// Нове значення fallKey кидає пляшку ще раз,
 // settleKey — повертає воду до percent, якщо бігунок посунули й передумали.
 // onGoal викликається, коли норму щойно виконано
 export const AnimatedBottle = ({
   width,
   percent,
-  level,
-  isReady,
+  level: givenLevel,
+  isReady = true,
+  isCalm = false,
   fallKey,
   settleKey,
   onGoal,
 }) => {
   const height = (width * VIEW_HEIGHT) / VIEW_WIDTH;
   const scale = width / VIEW_WIDTH;
-  const isStill = useReducedMotion(); // у телефоні вимкнено анімації
+  // у телефоні вимкнено анімації або пляшка й має лише стояти
+  const isStill = useReducedMotion() || isCalm;
+  const ownLevel = useSharedValue(toLevel(percent));
+  const level = givenLevel ?? ownLevel;
   const lastPercent = useRef(null);
   const lastFall = useRef(null);
   const busyUntil = useRef(0); // фонтан не перериваємо
@@ -234,13 +277,23 @@ export const AnimatedBottle = ({
   const fall = useSharedValue(isStill ? 0 : 1); // 1 — над екраном
   const squash = useSharedValue(0);
   const tilt = useSharedValue(0);
-  const splash = useSharedValue(isStill ? 1 : 0);
+  const splash = useSharedValue(0);
+  const splashSize = useSharedValue(1);
   const landing = useSharedValue(0);
   const wave = useSharedValue(CALM_WAVE);
   const phase = useSharedValue(0);
   const cap = useSharedValue(0); // 1 — кришка злетіла
   const fountain = useSharedValue(0);
   const clock = useClock();
+
+  // Малюнки мають з'явитися до того, як пляшка впаде
+  const [loadedCount, setLoadedCount] = useState(0);
+  const isLoaded = loadedCount >= 5;
+  const onLoad = () => setLoadedCount(count => count + 1);
+  useEffect(() => {
+    const timer = setTimeout(() => setLoadedCount(Infinity), LOAD_TIME);
+    return () => clearTimeout(timer);
+  }, []);
 
   const slosh = (delay, height, turns, duration) => {
     wave.value = withDelay(
@@ -257,6 +310,16 @@ export const AnimatedBottle = ({
         duration: duration + 200,
         easing: Easing.out(Easing.quad),
       })
+    );
+  };
+
+  // Корона води довкола дна: задня половина — за пляшкою, передня — перед нею
+  const playSplash = (delay, size, duration) => {
+    splashSize.value = size;
+    splash.value = 0;
+    splash.value = withDelay(
+      delay,
+      withTiming(1, { duration, easing: Easing.linear })
     );
   };
 
@@ -290,14 +353,7 @@ export const AnimatedBottle = ({
         withSpring(0, { damping: 7, stiffness: 220, mass: 1 })
       )
     );
-    splash.value = 0;
-    splash.value = withDelay(
-      LANDED - 30,
-      withSequence(
-        withTiming(1.35, { duration: 220, easing: Easing.out(quad) }),
-        withSpring(1, { damping: 6, stiffness: 120, mass: 1 })
-      )
-    );
+    playSplash(LANDED - 60, 1.25, 1050);
     landing.value = 0;
     landing.value = withDelay(
       LANDED,
@@ -329,18 +385,12 @@ export const AnimatedBottle = ({
         withDelay(450, withTiming(0, { duration: 650, easing: Easing.bounce }))
       )
     );
-    splash.value = withDelay(
-      POUR + 700,
-      withSequence(
-        withTiming(1.2, { duration: 250 }),
-        withSpring(1, { damping: 6, stiffness: 120, mass: 1 })
-      )
-    );
+    playSplash(POUR + 560, 1.1, 1000);
     slosh(0, 20, 8, 2600);
   };
 
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || !isLoaded) return;
     const previous = lastPercent.current;
     const isFall = lastFall.current !== fallKey;
     lastPercent.current = percent;
@@ -365,34 +415,26 @@ export const AnimatedBottle = ({
       duration: 1100,
       easing: Easing.out(Easing.cubic),
     });
-    slosh(0, 14, 5, 1700);
+    slosh(0, 14, 4, 1700);
+    if (percent !== previous) playSplash(80, 0.72, 760);
     // Реагуємо лише на нові дані, а не на нові функції
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isReady, percent, fallKey, settleKey]);
+  }, [isReady, isLoaded, percent, fallKey, settleKey]);
 
-  const bottleStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: -fall.value * width * 1.7 },
-      { rotate: `${tilt.value}deg` },
-      { scaleX: 1 + squash.value * 0.07 },
-      { scaleY: 1 - squash.value * 0.09 },
-    ],
-  }));
-  const shadowStyle = useAnimatedStyle(() => ({
-    opacity: 1 - fall.value * 0.8,
-    transform: [{ scaleX: 1 - fall.value * 0.6 }],
-  }));
-  const splashFrontStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, splash.value * 2),
-    transform: [{ scaleX: 0.4 + splash.value * 0.6 }, { scaleY: splash.value }],
-  }));
-  const splashBackStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, splash.value * 2),
-    transform: [
-      { scaleX: 0.6 + splash.value * 0.4 },
-      // позаду вода злітає вище, ніж спереду
-      { scaleY: splash.value > 1 ? splash.value * 1.3 - 0.3 : splash.value },
-    ],
+  const bottleStyle = useAnimatedStyle(() => {
+    // на воді пляшка ледь похитується
+    const sway = Math.sin(clock.value * 10 * TURN);
+    return {
+      transform: [
+        { translateY: -fall.value * width * 1.7 + (1 + sway * 4) * scale },
+        { rotate: `${tilt.value + sway * 1.1}deg` },
+        { scaleX: 1 + squash.value * 0.07 },
+        { scaleY: 1 - squash.value * 0.09 },
+      ],
+    };
+  });
+  const splashStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: splashSize.value }],
   }));
   const capStyle = useAnimatedStyle(() => ({
     transform: [
@@ -401,53 +443,40 @@ export const AnimatedBottle = ({
       { rotate: `${cap.value * 28}deg` },
     ],
   }));
-  const fountainStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      fountain.value,
-      [0, 0.05, 0.6, 0.8],
-      [0, 1, 1, 0],
-      'clamp'
-    ),
-    transform: [
-      {
-        scaleY: interpolate(
-          fountain.value,
-          [0, 0.2, 0.35, 0.5, 0.8],
-          [0, 1.1, 0.85, 1, 0],
-          'clamp'
-        ),
-      },
-    ],
-  }));
 
-  const size = { width, height };
-  const renderLayer = name => (
-    <View style={StyleSheet.absoluteFill}>
-      <BottleLayer name={name} {...size} />
-    </View>
+  const place = ({ x, y }) => ({
+    position: 'absolute',
+    left: x * scale,
+    top: y * scale,
+  });
+  const renderSplash = film => (
+    <Animated.View style={[place(SPLASH), styles.splash, splashStyle]}>
+      <Frames
+        film={film}
+        width={SPLASH.width * scale}
+        height={SPLASH.height * scale}
+        progress={splash}
+        onLoad={onLoad}
+      />
+    </Animated.View>
   );
-  const fountainWidth = 335 * 0.5 * scale;
-  const fountainHeight = 204 * 0.5 * scale;
 
   return (
-    <View style={[size, styles.box]}>
-      <Animated.View
-        style={[StyleSheet.absoluteFill, styles.base, shadowStyle]}
-      >
-        <BottleLayer name="shadow" {...size} />
-      </Animated.View>
-      <Animated.View
-        style={[StyleSheet.absoluteFill, styles.base, splashBackStyle]}
-      >
-        <BottleLayer name="splashBack" {...size} />
-      </Animated.View>
-
+    <View style={[{ width, height }, styles.box]}>
+      {renderSplash(films.splashBack)}
       <Animated.View
         style={[StyleSheet.absoluteFill, styles.base, bottleStyle]}
       >
-        {renderLayer('body')}
+        <Painting source={bottle.back} onLoad={onLoad} />
         <View style={StyleSheet.absoluteFill}>
-          <Water {...size} level={level} wave={wave} phase={phase} />
+          <Water
+            width={width}
+            height={height}
+            level={level}
+            wave={wave}
+            phase={phase}
+            clock={clock}
+          />
         </View>
         {GAS.map(item => (
           <Bubble
@@ -458,34 +487,22 @@ export const AnimatedBottle = ({
             {...item}
           />
         ))}
-        {renderLayer('shade')}
-        <Animated.View
-          style={[
-            {
-              position: 'absolute',
-              left: NECK.x * scale - fountainWidth / 2,
-              top: NECK.y * scale - fountainHeight,
-              transformOrigin: '50% 100%',
-            },
-            fountainStyle,
-          ]}
-        >
-          <BottleLayer
-            name="fountain"
-            width={fountainWidth}
-            height={fountainHeight}
+        <View style={StyleSheet.absoluteFill}>
+          <Painting source={bottle.front} onLoad={onLoad} />
+        </View>
+        <View style={place(FOUNTAIN)}>
+          <Frames
+            film={films.fountain}
+            width={FOUNTAIN.width * scale}
+            height={FOUNTAIN.height * scale}
+            progress={fountain}
           />
-        </Animated.View>
+        </View>
         <Animated.View style={[StyleSheet.absoluteFill, styles.cap, capStyle]}>
-          <BottleLayer name="cap" {...size} />
+          <Painting source={bottle.cap} onLoad={onLoad} />
         </Animated.View>
       </Animated.View>
-
-      <Animated.View
-        style={[StyleSheet.absoluteFill, styles.base, splashFrontStyle]}
-      >
-        <BottleLayer name="splashFront" {...size} />
-      </Animated.View>
+      {renderSplash(films.splashFront)}
 
       {LANDING_DROPS.map(item => (
         <Drop
@@ -514,6 +531,9 @@ export const AnimatedBottle = ({
 const styles = StyleSheet.create({
   // пляшка й краплі вилітають за межі свого місця, але не заважають дотикам
   box: { zIndex: 1, pointerEvents: 'none' },
-  base: { transformOrigin: '50% 94%' },
-  cap: { transformOrigin: '53% 11%' },
+  base: { transformOrigin: '47% 94%' },
+  cap: { transformOrigin: '53% 13%' },
+  splash: { transformOrigin: '50% 77%' },
+  bubble: { backgroundColor: `${WATER.crest}99` },
+  ring: { borderWidth: 1, borderColor: WATER.crest },
 });

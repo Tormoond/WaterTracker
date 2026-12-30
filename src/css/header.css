@@ -13,21 +13,59 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   height: 52px;
 }
 
 .logo-icon {
-  width: 40px;
-  height: 50px;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
 }
 
 .logo-text {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
-  line-height: 15px;
-  text-transform: uppercase;
+  line-height: 19px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.logo-accent {
   color: var(--action-strong);
+}
+
+/* Крапля зрідка кліпає */
+.logo-eyes {
+  transform-origin: 32px 43px;
+  animation: logo-blink 6s linear infinite;
+}
+
+@keyframes logo-blink {
+  0%,
+  96%,
+  to {
+    transform: none;
+  }
+
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Під мишею вода в краплі хлюпає: хвилі пливуть рівно на свою довжину */
+@media (hover: hover) {
+  .logo-wave {
+    transition: transform 1100ms var(--ease);
+  }
+
+  .logo:hover .logo-wave {
+    transform: translateX(34px);
+  }
+
+  .logo:hover .logo-wave.is-back {
+    transform: translateX(-34px);
+  }
 }
 
 .header-actions {

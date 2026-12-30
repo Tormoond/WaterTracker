@@ -1,116 +1,422 @@
-/* Небо, сонце й вода за пляшкою. Що більше випито, то вище сонце:
-   0% — ледь видно з води, 100% — стоїть за пляшкою.
-   --level (0–1) ставить js/daily-handler.js, --bottle — ширина пляшки */
+/* Мальоване море за пляшкою. Що більше випито, то вище й яскравіше світло:
+   0% — ледь видно з-за обрію, 100% — золоте сяйво за пляшкою.
+   --level (0–1) ставить js/daily-handler.js, --bottle — ширина пляшки,
+   --shore — скільки води перед пляшкою */
+:root {
+  --scene-sky: url('../img/scene/sky-day.webp');
+  --scene-far: url('../img/scene/sea-far-day.webp');
+  --scene-mid: url('../img/scene/sea-mid-day.webp');
+  --scene-near: url('../img/scene/sea-near-day.webp');
+  --scene-light: url('../img/scene/light-day.webp');
+  --scene-gold: url('../img/scene/gold-day.webp');
+  --scene-ripple: url('../img/scene/ripple-day.webp');
+}
+
+:root[data-theme='dark'] {
+  --scene-sky: url('../img/scene/sky-night.webp');
+  --scene-far: url('../img/scene/sea-far-night.webp');
+  --scene-mid: url('../img/scene/sea-mid-night.webp');
+  --scene-near: url('../img/scene/sea-near-night.webp');
+  --scene-light: url('../img/scene/light-night.webp');
+  --scene-gold: url('../img/scene/gold-night.webp');
+  --scene-ripple: url('../img/scene/ripple-night.webp');
+}
+
+.daily,
+.still-hero {
+  --shore: calc(var(--bottle) * 0.07);
+}
+
 .scene {
-  --sun: calc(var(--bottle) * 0.54);
-  --horizon: calc(var(--bottle) * 0.24);
-  /* спершу піднімається швидше, як справжнє сонце */
+  --horizon: calc(var(--shore) + var(--bottle) * 0.3);
+  /* спершу піднімається швидше, як справжнє світло дня */
   --rise: calc(var(--level) * (1.5 - var(--level) / 2));
 
   position: absolute;
-  inset: 0;
+  inset: var(--scene-inset, 0);
   z-index: -3; /* під бульбашками з background.css */
   overflow: hidden;
   pointer-events: none;
-  background-image: linear-gradient(var(--sky), var(--sky-low) 85%);
+  background-color: var(--sky);
 }
 
-.scene-dawn {
+.scene i {
+  position: absolute;
+  display: block;
+}
+
+.scene-sky {
+  inset: 0 0 calc(var(--horizon) - 2px);
+  background: var(--scene-sky) center bottom / cover;
+}
+
+/* верх неба переходить у рівний колір: під ним шапка й текст */
+.scene-sky::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(transparent 15%, var(--dawn) 90%);
-  opacity: calc(0.3 + var(--level) * 0.7);
-  transition: opacity 1100ms var(--ease);
+  background-image: linear-gradient(var(--sky), transparent 45%);
 }
 
-.scene-sun {
-  --size: calc(var(--sun) * 100 / 46);
+/* --- Світло --- */
+
+.scene-light {
+  --size: calc(var(--bottle) * 1.5);
 
   position: absolute;
-  bottom: calc(var(--horizon) - var(--size) / 2);
+  bottom: calc(var(--shore) + var(--bottle) * 0.52 - var(--size) / 2);
   left: calc(50% - var(--size) / 2);
   width: var(--size);
   height: var(--size);
-  fill: var(--done);
+  opacity: calc(0.55 + var(--level) * 0.45);
   transform: translate(
-    calc((1 - var(--level)) * var(--bottle) * 0.44),
-    calc((0.1 - 0.5 * var(--rise)) * var(--bottle))
+    calc((1 - var(--level)) * var(--bottle) * 0.22),
+    calc((1 - var(--rise)) * var(--bottle) * 0.36)
   );
-  transition: transform 1100ms var(--ease);
-}
-
-.scene-halo {
-  fill-opacity: 0.16;
-}
-
-.scene-rays {
-  stroke: var(--done);
-  stroke-width: 6;
-  stroke-linecap: round;
-  opacity: 0;
-  transform: scale(0.7);
-}
-
-/* Норму виконано: сонце зійшло, фонтан ударив — з'являються промені */
-.is-full .scene-rays {
-  opacity: 1;
-  transform: none;
   transition:
-    opacity 400ms 900ms var(--ease),
-    transform 400ms 900ms var(--ease);
+    transform 1100ms var(--ease),
+    opacity 1100ms var(--ease);
 }
 
-.is-full .scene-sun {
-  animation: sun-turn 60s 1300ms linear infinite;
+.scene-light i {
+  inset: 0;
+  background: var(--scene-light) center / 100%;
+  animation: light-turn 60s linear infinite;
 }
 
-@keyframes sun-turn {
+.scene-light .is-gold,
+.scene-shine .is-gold {
+  background-image: var(--scene-gold);
+  opacity: 0;
+}
+
+.scene-light .is-gold {
+  scale: 0.7;
+}
+
+/* Норму виконано: фонтан ударив — світло стає золотим */
+.is-full .scene-light .is-gold {
+  opacity: 1;
+  scale: 1.12;
+  transition:
+    opacity 700ms 900ms var(--ease),
+    scale 700ms 900ms var(--ease);
+}
+
+.is-full .scene-shine .is-gold {
+  opacity: 1;
+  transition: opacity 700ms 900ms var(--ease);
+}
+
+@keyframes light-turn {
   to {
     rotate: 1turn;
   }
 }
 
-/* Бігунок веде сонце слідом за пальцем */
-.is-dragging :is(.scene-sun, .scene-dawn) {
+/* Відблиск світла на воді */
+.scene-shine {
+  position: absolute;
+  bottom: calc(var(--shore) + var(--bottle) * 0.02);
+  left: calc(50% - var(--bottle) * 0.62);
+  width: calc(var(--bottle) * 1.24);
+  height: calc(var(--bottle) * 0.36);
+  opacity: calc(0.25 + var(--level) * 0.45);
+  transition: opacity 1100ms var(--ease);
+}
+
+.scene-shine i {
+  inset: 0;
+  background: var(--scene-light) center / 100% 100%;
+  animation: shine 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes shine {
+  from {
+    transform: scaleX(0.86);
+  }
+
+  to {
+    transform: scaleX(1.08);
+  }
+}
+
+/* Бігунок веде світло слідом за пальцем */
+.is-dragging :is(.scene-light, .scene-shine) {
   transition: none;
 }
 
+/* --- Море --- */
+
+/* Малюнок повторюється без стику: хвиля пливе рівно на свою довжину */
 .scene-sea {
-  position: absolute;
-  bottom: -1px; /* щоб під водою не світилася смужка неба */
+  --wave: calc(var(--bottle) * 1.92);
+
   left: 0;
-  width: max(200%, 1200px);
-  max-width: none;
-  height: calc(var(--horizon) * 0.55);
-  fill: var(--scene-water, var(--background));
-  animation: sea-drift 30s linear infinite;
+  width: calc(100% + var(--wave));
+  height: calc(var(--wave) * var(--ratio));
+  background-size: var(--wave) 100%;
+  animation:
+    sea-drift var(--time) linear infinite,
+    sea-swell var(--swell) ease-in-out infinite alternate;
 }
 
-.scene-sea.is-back {
-  height: calc(var(--horizon) * 1.05);
-  fill: var(--sea-back);
-  animation-duration: 60s;
-  animation-direction: reverse;
+.scene-sea.is-far {
+  --ratio: 0.1875;
+  --time: 60s;
+  --swell: 5s;
+  --lift: 0;
+
+  top: calc(100% - var(--horizon) - var(--bottle) * 0.018);
+  background-image: var(--scene-far);
+}
+
+.scene-sea.is-mid {
+  --wave: calc(var(--bottle) * 1.73);
+  --ratio: 0.1625;
+  --time: 30s;
+  --swell: 3.4s;
+  --lift: 0.012;
+
+  top: calc(100% - var(--horizon) + var(--bottle) * 0.13);
+  background-image: var(--scene-mid);
+  animation-direction: reverse, alternate;
+}
+
+.scene-sea.is-near {
+  --ratio: 0.2;
+  --time: 20s;
+  --swell: 2.7s;
+  --lift: 0.018;
+
+  top: calc(var(--bottle) * 0.018);
+  background-image: var(--scene-near);
 }
 
 @keyframes sea-drift {
   to {
-    transform: translateX(-50%);
+    translate: calc(var(--wave) * -1);
   }
 }
 
-/* Сторінки до входу: пляшка повна, сонце вже зійшло */
+@keyframes sea-swell {
+  to {
+    transform: translateY(calc(var(--bottle) * var(--lift)));
+  }
+}
+
+.scene-front {
+  position: absolute;
+  inset: var(--scene-inset, 0);
+  top: auto;
+  z-index: 1; /* над пляшкою */
+  height: calc(var(--shore) + var(--bottle) * 0.19);
+  overflow: hidden;
+  border-radius: 0 0 var(--front-radius, 0) var(--front-radius, 0);
+  pointer-events: none;
+}
+
+.scene-front i {
+  position: absolute;
+  display: block;
+}
+
+/* Вода переходить у тло під сценою */
+.scene-front::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 -2px; /* трохи нижче, щоб хвиля не визирала смужкою */
+  background-image: linear-gradient(
+    transparent,
+    var(--scene-water, transparent) 96%
+  );
+}
+
+/* --- Кола на воді довкола пляшки --- */
+
+.scene-ripples {
+  position: absolute;
+  bottom: calc(var(--shore) - var(--bottle) * 0.02);
+  left: calc(50% - var(--bottle) * 0.62);
+  width: calc(var(--bottle) * 1.2);
+  height: calc(var(--bottle) * 0.28);
+}
+
+.scene-ripples i {
+  inset: 0;
+  background: var(--scene-ripple) center / 100% 100%;
+  opacity: 0;
+  animation: ripple 5.4s linear infinite;
+}
+
+.scene-ripples i:nth-child(2) {
+  animation-delay: -1.8s;
+}
+
+.scene-ripples i:nth-child(3) {
+  animation-delay: -3.6s;
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0;
+    transform: scale(0.32);
+  }
+
+  25% {
+    opacity: 0.85;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+/* --- Краплі, що пливуть у повітрі ---
+   --x, --y — звідки, --dx, --dy — куди, --size — розмір, --kind — яка саме */
+.scene-drops i {
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  background: url('../img/scene/drops.webp') calc(var(--kind) * 20%) 0 / 600%
+    100%;
+  opacity: 0;
+  animation: drop-float var(--time) var(--start) linear infinite;
+}
+
+@keyframes drop-float {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg);
+  }
+
+  15%,
+  80% {
+    opacity: var(--alpha, 0.95);
+  }
+
+  50% {
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.6))
+      rotate(16deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(-10deg);
+  }
+}
+
+.scene-drops i:nth-child(1) {
+  --x: 8%;
+  --y: 62%;
+  --dx: calc(var(--bottle) * 0.17);
+  --dy: calc(var(--bottle) * -0.444);
+  --size: calc(var(--bottle) * 0.081);
+  --kind: 0;
+  --time: 13s;
+  --start: -2s;
+}
+
+.scene-drops i:nth-child(2) {
+  --x: 84%;
+  --y: 58%;
+  --dx: calc(var(--bottle) * -0.126);
+  --dy: calc(var(--bottle) * -0.556);
+  --size: calc(var(--bottle) * 0.111);
+  --kind: 1;
+  --time: 16s;
+  --start: -9s;
+}
+
+.scene-drops i:nth-child(3) {
+  --x: 22%;
+  --y: 70%;
+  --dx: calc(var(--bottle) * -0.111);
+  --dy: calc(var(--bottle) * -0.519);
+  --size: calc(var(--bottle) * 0.052);
+  --kind: 4;
+  --time: 11s;
+  --start: -5s;
+}
+
+.scene-drops i:nth-child(4) {
+  --x: 70%;
+  --y: 72%;
+  --dx: calc(var(--bottle) * 0.148);
+  --dy: calc(var(--bottle) * -0.63);
+  --size: calc(var(--bottle) * 0.059);
+  --kind: 2;
+  --time: 12s;
+  --start: -1s;
+}
+
+.scene-drops i:nth-child(5) {
+  --x: 92%;
+  --y: 76%;
+  --dx: calc(var(--bottle) * -0.185);
+  --dy: calc(var(--bottle) * -0.407);
+  --size: calc(var(--bottle) * 0.056);
+  --kind: 5;
+  --time: 14s;
+  --start: -7s;
+}
+
+.scene-drops i:nth-child(6) {
+  --x: 14%;
+  --y: 44%;
+  --dx: calc(var(--bottle) * 0.111);
+  --dy: calc(var(--bottle) * -0.333);
+  --size: calc(var(--bottle) * 0.044);
+  --kind: 3;
+  --time: 10s;
+  --start: -6s;
+}
+
+/* великі й бліді — найближчі до нас */
+.scene-drops i:nth-child(7) {
+  --x: -4%;
+  --y: 82%;
+  --dx: calc(var(--bottle) * 0.222);
+  --dy: calc(var(--bottle) * -0.704);
+  --size: calc(var(--bottle) * 0.215);
+  --kind: 0;
+  --time: 19s;
+  --start: -12s;
+  --alpha: 0.4;
+}
+
+.scene-drops i:nth-child(8) {
+  --x: 88%;
+  --y: 90%;
+  --dx: calc(var(--bottle) * -0.074);
+  --dy: calc(var(--bottle) * -0.815);
+  --size: calc(var(--bottle) * 0.17);
+  --kind: 3;
+  --time: 21s;
+  --start: -4s;
+  --alpha: 0.4;
+}
+
+.scene-drops i:nth-child(9) {
+  --x: 60%;
+  --y: 48%;
+  --dx: calc(var(--bottle) * 0.259);
+  --dy: calc(var(--bottle) * -0.296);
+  --size: calc(var(--bottle) * 0.041);
+  --kind: 4;
+  --time: 12s;
+  --start: -8s;
+}
+
+/* Сторінки до входу: пляшка повна, світло вже зійшло */
 .still-hero {
   --level: 1;
+  --water-y: 0;
 
   position: relative;
   display: grid;
   align-content: end;
   justify-items: center;
-}
-
-.still-bottle {
-  width: var(--bottle);
-  height: auto;
-  padding-bottom: 12px;
 }

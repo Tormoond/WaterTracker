@@ -4,7 +4,7 @@
    accent — малюнки й показники, action — той самий синій, але темніший:
    для тексту й кнопок, щоб їх було легко прочитати,
    action-strong — для тексту на блакитних кнопках (тло border),
-   done — сонце й усе, де норму виконано, deep — картка календаря */
+   done — усе, де норму виконано, deep — картка календаря */
 :root {
   color-scheme: light;
 
@@ -24,7 +24,7 @@
   --border-hover: #c8daff;
   --accent-halo: rgba(64, 123, 255, 0.2);
 
-  /* Сонце: норму виконано */
+  /* Норму виконано */
   --done: #ff9d43;
   --on-done: #232b3e;
   --done-border: #ffffff;
@@ -38,20 +38,16 @@
 
   /* Небо й вода за пляшкою */
   --sky: #cddfff;
-  --sky-low: #f1f6ff;
   --sky-note: #46526f;
-  --dawn: #ffdcb5;
-  --sea-back: #b5ceff;
-  --sea: #d3e2ff;
+  --sea: #b9d8fb;
 
   /* Малюнки */
   --foam: rgba(130, 168, 255, 0.34);
-  --muted: #9ebbff;
-  --shade: #c3d6fb;
-  --glare: #ffffff;
-  --glass: #e4edff;
-  --splash: #b0c9ff;
-  --ring: #ffffff;
+  --water-crest: #d9fbff;
+  --water-top: #8df0ff;
+  --water-high: #35bdea;
+  --water-low: #1b7fd6;
+  --water-bottom: #1046a8;
   --thumb-color: #ffffff;
 
   --backdrop: rgba(18, 28, 60, 0.5);
@@ -93,20 +89,11 @@
   --deep-note: #c3d1f7;
   --deep-line: rgba(255, 255, 255, 0.2);
 
-  --sky: #0c1230;
-  --sky-low: #25326b;
+  --sky: #061a30;
   --sky-note: #d3dcf5;
-  --dawn: #8a4f52;
-  --sea-back: #22347a;
-  --sea: #18224d;
+  --sea: #0b2a4c;
 
   --foam: rgba(143, 176, 255, 0.18);
-  --muted: #7d8bc4;
-  --shade: #111838;
-  --glare: #b9cdff;
-  --glass: #24357a;
-  --splash: #35509f;
-  --ring: rgba(213, 223, 245, 0.7);
   --thumb-color: #e6ecfb;
 
   --backdrop: rgba(3, 6, 20, 0.65);

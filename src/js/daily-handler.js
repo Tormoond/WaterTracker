@@ -56,7 +56,7 @@ if (dailyRef) {
     const shown =
       dragTotal === null ? percent : Math.floor((dragTotal / norma) * 100);
     valueRef.textContent = `${shown}%`;
-    dailyRef.classList.toggle('is-full', shown === 100); // сонце сяє
+    dailyRef.classList.toggle('is-full', shown === 100); // світло золоте
     sliderRef.setAttribute('aria-valuenow', percent);
     if (change !== 0) {
       setStatus(`${change > 0 ? '+' : '−'}${Math.abs(change)} ml`, 'change');

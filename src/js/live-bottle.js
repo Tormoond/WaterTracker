@@ -2,8 +2,8 @@
 // app/src/components/animated-bottle.js — змінив там, зміни й тут.
 // Одиниці — розміри малюнка (viewBox 574×548), час — у мілісекундах
 const WIDTH = 574;
-const NECK = { x: 305, y: 84 };
-const BASE = { x: 287, y: 515 };
+const NECK = { x: 303, y: 88 };
+const BASE = { x: 268, y: 505 };
 // Рівень води: чим менший y, тим вище
 const EMPTY_Y = 530;
 const BOTTOM_Y = 513;
@@ -16,6 +16,11 @@ const FALL = 520;
 const LANDED = START + FALL;
 const POUR = 650; // за скільки вода доходить до горловини
 const GOAL_TIME = 3000; // скільки триває фонтан
+const LOAD_TIME = 5000; // довше на малюнки не чекаємо
+
+// Кадри руху, намальовані в одному файлі рядами
+const SPLASH = { columns: 4, rows: 4, width: 440, height: 212 };
+const FOUNTAIN = { columns: 5, rows: 4, width: 340, height: 323 };
 
 // Краплі: speedX і speedY — у частках ширини пляшки
 const drop = (speedX, speedY, size) => ({ speedX, speedY, size });
@@ -120,6 +125,35 @@ const play = (ref, values, toFrame, delay = 0) =>
     fill: 'backwards',
   });
 
+// Показує кадри один за одним, як кіноплівка
+const playFrames = (ref, { columns, rows, width, height }, duration, delay) => {
+  const count = columns * rows;
+  const frames = Array.from({ length: count + 1 }, (_, index) => {
+    const frame = Math.min(index, count - 1);
+    const x = (frame % columns) * width;
+    const y = Math.floor(frame / columns) * height;
+    return {
+      opacity: index < count ? 1 : 0,
+      transform: `translate(${-x}px, ${-y}px)`,
+      easing: 'step-end',
+    };
+  });
+  return ref.animate(frames, { duration, delay });
+};
+
+// Малюнки мають з'явитися до того, як пляшка впаде
+const loadImages = bottleRef => {
+  const files = [...bottleRef.querySelectorAll('image')].map(imageRef => {
+    const image = new Image();
+    image.src = imageRef.getAttribute('href');
+    return image.decode().catch(() => {});
+  });
+  const limit = new Promise(resolve => {
+    setTimeout(resolve, LOAD_TIME);
+  });
+  return Promise.race([Promise.all(files), limit]);
+};
+
 // У системі ввімкнено «менше руху»: вода просто показує рівень
 export const isStill = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -133,12 +167,14 @@ export const createBottle = bottleRef => {
   const find = name => bottleRef.querySelector(`.js-bottle-${name}`);
   const bodyRef = find('body');
   const waterRef = find('water');
-  const splashFrontRef = find('splash-front');
-  const splashBackRef = find('splash-back');
+  const fountainRef = find('fountain');
+  const splashRefs = bottleRef.querySelectorAll('.js-bottle-splash');
   const sloshRefs = bottleRef.querySelectorAll('.js-bottle-slosh');
 
+  let isFallen = false;
   let pouring = null; // вода йде до горловини
   let busyUntil = 0; // фонтан не перериваємо
+  const loaded = loadImages(bottleRef);
 
   const addCircle = (parentRef, radius) => {
     const circleRef = document.createElementNS(
@@ -206,41 +242,33 @@ export const createBottle = bottleRef => {
     });
   };
 
-  const playSplash = (delay, ...steps) => {
-    const values = run(...steps);
-    const opacity = splash => Math.min(1, splash * 2);
-    play(
-      splashFrontRef,
-      values,
-      splash => ({
-        opacity: opacity(splash),
-        scale: `${0.4 + splash * 0.6} ${splash}`,
-      }),
-      delay
-    );
-    play(
-      splashBackRef,
-      values,
-      splash => ({
-        opacity: opacity(splash),
-        // позаду вода злітає вище, ніж спереду
-        scale: `${0.6 + splash * 0.4} ${splash > 1 ? splash * 1.3 - 0.3 : splash}`,
-      }),
-      delay
-    );
+  // Корона води довкола дна: задня половина — за пляшкою, передня — перед нею
+  const playSplash = (delay, size, duration) => {
+    splashRefs.forEach(ref => {
+      ref.animate(
+        { opacity: [1, 1], scale: [size, size] },
+        { duration, delay }
+      );
+    });
+    playFrames(find('splash-back'), SPLASH, duration, delay);
+    playFrames(find('splash-front'), SPLASH, duration, delay);
   };
 
   // Рівень води змінився: вона піднімається (css/live-bottle.css) і хлюпає
   const slosh = () => {
     pouring?.cancel();
-    if (!isStill()) playSlosh(0, 14, 4, 1700);
+    if (isStill() || !isFallen) return;
+    playSlosh(0, 14, 4, 1700);
+    playSplash(80, 0.72, 760);
   };
 
   // Пляшка з уже випитою водою падає, стискається від удару,
   // з-під неї хлюпає вода
-  const fall = () => {
+  const fall = async () => {
+    await loaded;
     bottleRef.getBoundingClientRect(); // воду вже налито: без руху знизу
     bottleRef.classList.add('is-ready');
+    isFallen = true;
     if (isStill()) return;
     const falling = run(
       1,
@@ -255,12 +283,6 @@ export const createBottle = bottleRef => {
       START
     );
     play(
-      find('shadow'),
-      falling,
-      way => ({ opacity: 1 - way * 0.8, scale: `${1 - way * 0.6} 1` }),
-      START
-    );
-    play(
       bodyRef,
       run(-14, to(0, FALL), to(4, 130), spring(0, 5, 140)),
       angle => ({ rotate: `${angle}deg` }),
@@ -272,7 +294,7 @@ export const createBottle = bottleRef => {
       squash => ({ scale: `${1 + squash * 0.07} ${1 - squash * 0.09}` }),
       LANDED
     );
-    playSplash(LANDED - 30, 0, to(1.35, 220, easeOut), spring(1, 6, 120));
+    playSplash(LANDED - 60, 1.25, 1050);
     throwDrops(landingDrops, BASE, 0, 1000, LANDED);
     playSlosh(LANDED, 22, 6, 1900);
   };
@@ -289,33 +311,7 @@ export const createBottle = bottleRef => {
       run(surface, to(NECK_Y - FULL_Y, POUR, easeIn), wait(900), to(0, 900)),
       y => ({ transform: `translateY(${y}px)` })
     );
-    const spout = run(0, to(1, 1600, linear));
-    const between = (time, points) => {
-      const next = points.findIndex(([at]) => time < at);
-      if (next === -1) return points.at(-1)[1];
-      const [[start, from], [end, target]] = points.slice(next - 1);
-      return from + ((target - from) * (time - start)) / (end - start);
-    };
-    play(
-      find('fountain'),
-      spout,
-      time => ({
-        opacity: between(time, [
-          [0, 0],
-          [0.05, 1],
-          [0.6, 1],
-          [0.8, 0],
-        ]),
-        scale: `1 ${between(time, [
-          [0, 0],
-          [0.2, 1.1],
-          [0.35, 0.85],
-          [0.5, 1],
-          [0.8, 0],
-        ])}`,
-      }),
-      POUR - 60
-    );
+    playFrames(fountainRef, FOUNTAIN, 1500, POUR - 60);
     throwDrops(fountainDrops, NECK, BASE.y - NECK.y, 1600, POUR - 60);
     play(
       find('cap'),
@@ -326,9 +322,16 @@ export const createBottle = bottleRef => {
       }),
       POUR - 80
     );
-    playSplash(POUR + 700, 1, to(1.2, 250), spring(1, 6, 120));
+    playSplash(POUR + 560, 1.1, 1000);
     playSlosh(0, 20, 8, 2600);
   };
 
-  return { fall, slosh, celebrate };
+  // Без падіння: пляшка вже стоїть у воді
+  const show = async () => {
+    await loaded;
+    bottleRef.classList.add('is-ready');
+    isFallen = true;
+  };
+
+  return { fall, show, slosh, celebrate };
 };

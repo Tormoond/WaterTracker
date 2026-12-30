@@ -36,7 +36,7 @@ const createItem = entry => {
   const deleteRef = createButton(
     'icon-button entries-delete',
     `Delete ${label}`,
-    () => openDeleteModal(entry.id)
+    () => openDeleteModal(entry.id, () => itemRef.remove())
   );
   deleteRef.append(createIcon('icon-trash', 20));
 

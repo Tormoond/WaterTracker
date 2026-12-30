@@ -10,12 +10,10 @@
 /* На низькому екрані пляшка менша, щоб кнопку було видно без прокрутки */
 .welcome-hero {
   --bottle: clamp(150px, 30vh, 230px);
-}
-
-/* На телефоні небо йде від краю до краю й заходить під шапку */
-.welcome-hero .scene {
-  inset: -82px calc(-1 * max(20px, env(safe-area-inset-right))) 0
+  /* на телефоні небо йде від краю до краю й заходить під шапку */
+  --scene-inset: -82px calc(-1 * max(20px, env(safe-area-inset-right))) 0
     calc(-1 * max(20px, env(safe-area-inset-left)));
+  --scene-water: var(--background);
 }
 
 .welcome-title {
@@ -98,13 +96,15 @@
 @media (min-width: 768px) {
   .welcome-hero {
     --bottle: 340px;
-    --scene-water: var(--sea);
+    --scene-inset: 0;
+    --scene-water: transparent;
+    --front-radius: var(--radius-card);
+    --shore: calc(var(--bottle) * 0.11);
 
     min-height: 460px;
   }
 
   .welcome-hero .scene {
-    inset: 0;
     border-radius: var(--radius-card);
   }
 

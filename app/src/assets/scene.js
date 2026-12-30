@@ -47,3 +47,11 @@ export const films = {
 
 // Шість різних крапель в один ряд
 export const drops = require('../../assets/scene/drops.webp');
+
+// Чотири різні бульбашки
+export const bubbles = [
+  require('../../assets/scene/bubble-1.webp'),
+  require('../../assets/scene/bubble-2.webp'),
+  require('../../assets/scene/bubble-3.webp'),
+  require('../../assets/scene/bubble-4.webp'),
+];

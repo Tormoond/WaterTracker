@@ -68,10 +68,9 @@ export const resetPassword = async ({ email, code, password }) =>
 
 export const getCurrentUser = async () => (await get('/auth/session')).user;
 
-export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
-  const passwords = newPassword ? { oldPassword, newPassword } : {};
-  return (await send('PATCH', '/user', { ...profile, ...passwords })).user;
-};
+// oldPassword потрібен, щоб змінити пароль або пошту
+export const updateUser = async data =>
+  (await send('PATCH', '/user', data)).user;
 
 // Назавжди: акаунт разом з усіма записами
 export const deleteAccount = password =>

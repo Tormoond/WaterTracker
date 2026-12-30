@@ -15,9 +15,14 @@ export const hashPassword = async password => {
   return `${salt.toString('base64')}:${key.toString('base64')}`;
 };
 
+const decoy = hashPassword(randomBytes(16).toString('hex'));
+
+// stored може не бути: акаунта чи коду не існує. Однаково рахуємо хеш, інакше
+// швидка відповідь видала б, що такого акаунта немає
 export const verifyPassword = async (password, stored) => {
-  const [salt, key] = stored
+  const [salt, key] = (stored ?? (await decoy))
     .split(':')
     .map(part => Buffer.from(part, 'base64'));
-  return timingSafeEqual(await derive(password, salt), key);
+  const isEqual = timingSafeEqual(await derive(password, salt), key);
+  return Boolean(stored) && isEqual;
 };

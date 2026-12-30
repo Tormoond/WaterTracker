@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { HttpError } from './http-error.js';
+import { isWeakPassword } from './services/weak-passwords.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -9,6 +10,16 @@ export const validate = (schema, data) => {
   if (result.success) return result.data;
   const [issue] = result.error.issues;
   throw new HttpError(400, issue.message, issue.path[0] ?? null);
+};
+
+// Лише для нових паролів: зі старим слабким паролем людина ще може увійти
+export const rejectWeakPassword = (value, address, field = 'password') => {
+  if (!isWeakPassword(value, address)) return;
+  throw new HttpError(
+    400,
+    'This password is too easy to guess. Choose another one',
+    field
+  );
 };
 
 const isRealDate = value => {

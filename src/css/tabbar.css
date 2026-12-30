@@ -26,6 +26,8 @@
   font-weight: 500;
   line-height: 14px;
   color: var(--note);
+  /* на дотик відповідають бульбашки (js/fizz.js) */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tabbar-link[aria-current] {

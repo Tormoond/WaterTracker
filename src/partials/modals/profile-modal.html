@@ -27,6 +27,14 @@
       <input class="field-input" type="email" id="profile-email" name="email" autocomplete="email" aria-describedby="profile-email-error" />
       <p class="field-error" id="profile-email-error" data-error-for="email"></p>
     </div>
+    <div class="field js-profile-password" hidden>
+      <label class="field-label" for="profile-password">Current password</label>
+      <div class="field-password">
+        <input class="field-input" type="password" id="profile-password" name="oldPassword" placeholder="Needed to change the email" autocomplete="current-password" aria-describedby="profile-password-error" />
+        <load src="partials/password-toggle.html" />
+      </div>
+      <p class="field-error" id="profile-password-error" data-error-for="oldPassword"></p>
+    </div>
     <fieldset class="radio-group">
       <legend class="field-label">Gender</legend>
       <label class="radio"><input type="radio" name="gender" value="woman" /> Woman</label>

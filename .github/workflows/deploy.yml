@@ -11,16 +11,18 @@ jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
+      # Чужий код закріплено за точним комітом: назву версії (v4) автор або
+      # зловмисник може перевести на інший код
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install and build
         run: |
-          npm install
+          npm ci --ignore-scripts
           npm run build:demo
 
       - name: Deploy
-        uses: JamesIves/github-pages-deploy-action@v4
+        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
           branch: gh-pages
           folder: dist-demo

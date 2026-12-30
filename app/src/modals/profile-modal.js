@@ -5,7 +5,12 @@ import { AppModal } from '../components/app-modal';
 import { AppText } from '../components/app-text';
 import { Avatar } from '../components/avatar';
 import { Button, TextButton } from '../components/button';
-import { EmailField, ErrorText, Field } from '../components/field';
+import {
+  EmailField,
+  ErrorText,
+  Field,
+  PasswordField,
+} from '../components/field';
 import { RadioGroup } from '../components/radio-group';
 import { useAuth } from '../context/auth-context';
 import { useToast } from '../context/toast-context';
@@ -26,6 +31,10 @@ export const ProfileModal = ({ onClose }) => {
     gender: user.gender,
     avatar: user.avatar,
   });
+  const [oldPassword, setOldPassword] = useState('');
+  // Пароль питаємо лише для нової пошти: на неї приходить код для його скидання
+  const isNewEmail =
+    values.email.trim().toLowerCase() !== user.email.toLowerCase();
 
   const change = field => value => {
     setValues(current => ({ ...current, [field]: value }));
@@ -47,9 +56,14 @@ export const ProfileModal = ({ onClose }) => {
       {
         name: values.name.trim() ? '' : 'Enter your name',
         email: checkEmail(values.email),
+        oldPassword:
+          isNewEmail && !oldPassword ? 'Enter your current password' : '',
       },
       async () => {
-        const answer = await updateUser(values);
+        const answer = await updateUser({
+          ...values,
+          ...(isNewEmail && { oldPassword }),
+        });
         setUser(answer.user);
         showToast('Profile saved');
         sheet.current?.close();
@@ -89,6 +103,19 @@ export const ProfileModal = ({ onClose }) => {
           error={errors.email}
           onChangeText={change('email')}
         />
+        {isNewEmail && (
+          <PasswordField
+            label="Current password"
+            placeholder="Needed to change the email"
+            autoComplete="current-password"
+            value={oldPassword}
+            error={errors.oldPassword}
+            onChangeText={text => {
+              setOldPassword(text);
+              clearError('oldPassword');
+            }}
+          />
+        )}
         <View style={{ gap: 4 }}>
           <AppText size={15} weight={500}>
             Gender

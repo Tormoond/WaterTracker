@@ -1,7 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
+import { useRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Background } from '../../components/background';
+import { Fizz } from '../../components/fizz';
 import { Icon } from '../../components/svg';
 import { useTheme } from '../../context/theme-context';
 import { FONT, RADIUS, TAB_BAR } from '../../theme';
@@ -18,10 +20,29 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const fizzRef = useRef(null);
+
+  // Вкладку міняємо, коли сторінка розчинилася між бульбашками:
+  // components/fizz.js
+  const screenListeners = ({ navigation, route }) => ({
+    tabPress: event => {
+      const isRising = fizzRef.current?.isRising();
+      if (navigation.isFocused() && !isRising) return;
+      const isCaught = fizzRef.current?.rise(() => {
+        if (navigation.isFocused()) fizzRef.current?.leave();
+        else navigation.navigate(route.name);
+      });
+      if (isCaught) event.preventDefault();
+    },
+    // нову вкладку вже намальовано
+    focus: () => requestAnimationFrame(() => fizzRef.current?.leave()),
+  });
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Background />
       <Tabs
+        screenListeners={screenListeners}
         screenOptions={{
           headerShown: false,
           // бульбашки одні на всі вкладки, тож екрани прозорі
@@ -66,6 +87,7 @@ export default function TabsLayout() {
           />
         ))}
       </Tabs>
+      <Fizz ref={fizzRef} />
     </View>
   );
 }

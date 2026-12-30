@@ -123,11 +123,16 @@ export const getCurrentUser = async () => {
 export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
   const current = openSession().user;
   let credentials = {};
+  const isNewEmail =
+    profile.email && normalizeEmail(profile.email) !== current.email;
 
-  if (newPassword) {
-    if ((await hashPassword(oldPassword, current.salt)) !== current.password) {
+  if (newPassword || isNewEmail) {
+    const hash = await hashPassword(oldPassword ?? '', current.salt);
+    if (hash !== current.password) {
       throw new ApiError('The current password is incorrect', 'oldPassword');
     }
+  }
+  if (newPassword) {
     const salt = createSalt();
     credentials = { salt, password: await hashPassword(newPassword, salt) };
   }

@@ -12,8 +12,18 @@ if (modalRef) {
   const formRef = modalRef.querySelector('.js-profile-form');
   const avatarRef = modalRef.querySelector('.js-profile-avatar');
   const photoRef = modalRef.querySelector('.js-profile-photo');
-  const { name, email, gender } = formRef.elements;
+  const passwordRef = modalRef.querySelector('.js-profile-password');
+  const { name, email, gender, oldPassword } = formRef.elements;
   let avatar = null;
+  let savedEmail = '';
+
+  // Пароль питаємо лише для нової пошти: на неї приходить код для його скидання
+  const isNewEmail = () =>
+    email.value.trim().toLowerCase() !== savedEmail.toLowerCase();
+  const showPassword = () => {
+    passwordRef.hidden = !isNewEmail();
+  };
+  email.addEventListener('input', showPassword);
 
   modalRef.addEventListener('modal:open', async () => {
     formRef.reset();
@@ -23,6 +33,8 @@ if (modalRef) {
     avatar = user.avatar;
     name.value = user.name;
     email.value = user.email;
+    savedEmail = user.email;
+    showPassword();
     gender.value = user.gender;
     renderAvatar(avatarRef, user);
   });
@@ -44,6 +56,8 @@ if (modalRef) {
     validate: () => ({
       name: name.value.trim() ? '' : 'Enter your name',
       email: validateEmail(email.value),
+      oldPassword:
+        isNewEmail() && !oldPassword.value ? 'Enter your current password' : '',
     }),
     submit: async () => {
       const user = await updateUser({
@@ -51,6 +65,7 @@ if (modalRef) {
         email: email.value,
         gender: gender.value,
         avatar,
+        ...(isNewEmail() && { oldPassword: oldPassword.value }),
       });
       emit(USER_CHANGED, user);
       closeModal('profile');

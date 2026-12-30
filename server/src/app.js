@@ -6,21 +6,29 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { config } from './config.js';
 import { handleError } from './middlewares/handle-error.js';
+import { createLimiters, LIMITS } from './middlewares/limits.js';
 import { HttpError } from './http-error.js';
 import { createAuthRouter } from './routes/auth.js';
-import { userRouter } from './routes/user.js';
-import { waterRouter } from './routes/water.js';
+import { createUserRouter } from './routes/user.js';
+import { createWaterRouter } from './routes/water.js';
 import * as mail from './services/mail.js';
 
 const SITE_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
-// sendMail підміняють тести, щоб не слати справжніх листів
+// Сайту не потрібні ні камера, ні мікрофон, ні місце: фото вибирають із файлів
+const PERMISSIONS = ['camera', 'geolocation', 'microphone', 'payment', 'usb']
+  .map(name => `${name}=()`)
+  .join(', ');
+
+// sendMail підміняють тести, щоб не слати справжніх листів, а limits — щоб
+// перевірити обмеження кількома запитами
 export const createApp = ({
-  authLimit = 20,
+  limits,
   sendMail = mail.sendMail,
   isMailReady = mail.isMailReady,
 } = {}) => {
   const app = express();
+  const limiters = createLimiters({ ...LIMITS, ...limits });
   app.set('trust proxy', config.trustProxy);
 
   app.use(
@@ -28,27 +36,38 @@ export const createApp = ({
       contentSecurityPolicy: {
         directives: {
           'img-src': ["'self'", 'data:', 'blob:'], // аватари та їх попередній перегляд
+          // Стилі й шрифти лише свої: чужий CSS теж уміє виносити дані
+          'style-src': ["'self'"],
+          'font-src': ["'self'"],
+          'frame-ancestors': ["'none'"],
           'upgrade-insecure-requests': config.isProduction ? [] : null,
         },
       },
     })
   );
 
+  app.use((req, res, next) => {
+    res.set('Permissions-Policy', PERMISSIONS);
+    next();
+  });
+
   const api = express.Router();
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store'); // особисті дані не кешуємо
     next();
   });
-  api.use(express.json({ limit: '200kb' }));
-  api.use(cookieParser());
-
+  // До лімітів: за цією адресою хостинг стежить, чи сервер живий
   api.get('/health', (req, res) => {
     const isReady = mongoose.connection.readyState === 1;
     res.status(isReady ? 200 : 503).json({ database: isReady });
   });
-  api.use('/auth', createAuthRouter({ limit: authLimit, sendMail, isMailReady }));
-  api.use('/user', userRouter);
-  api.use('/water', waterRouter);
+  api.use(limiters.api);
+  api.use(express.json({ limit: '200kb' }));
+  api.use(cookieParser());
+
+  api.use('/auth', createAuthRouter({ limiters, sendMail, isMailReady }));
+  api.use('/user', createUserRouter({ limiters }));
+  api.use('/water', createWaterRouter({ limiters }));
   api.use(() => {
     throw new HttpError(404, 'Not found');
   });

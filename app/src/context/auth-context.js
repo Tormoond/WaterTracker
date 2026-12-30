@@ -56,6 +56,10 @@ export const AuthProvider = ({ children }) => {
       signIn: async data => enter(await api.signIn(data)),
       signUp: async data => enter(await api.signUp(data)),
       resetPassword: async data => enter(await api.resetPassword(data)),
+      deleteAccount: async password => {
+        await api.deleteAccount(password);
+        await forget();
+      },
       signOut: async () => {
         // Вийти можна й без інтернету: тоді забуваємо токен лише в телефоні
         await api.signOut().catch(() => {});

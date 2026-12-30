@@ -32,7 +32,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "assets": "node scripts/build-assets.js",
-    "apk": "node scripts/check-server.js && npx eas-cli@latest build --platform android --profile preview"
+    "apk": "node scripts/check-server.js && npx eas-cli@latest build --platform android --profile preview",
+    "store": "node scripts/check-server.js --store && npx eas-cli@latest build --platform android --profile production"
   },
   "private": true
 }

@@ -3,6 +3,8 @@ import { after, before, test } from 'node:test';
 import mongoose from 'mongoose';
 import { startLocalMongo } from '../scripts/local-mongo.js';
 import { createApp } from '../src/app.js';
+import { DayNorma } from '../src/models/day-norma.js';
+import { Entry } from '../src/models/entry.js';
 import { ResetCode } from '../src/models/reset-code.js';
 import { Session } from '../src/models/session.js';
 import { User } from '../src/models/user.js';
@@ -466,6 +468,60 @@ test('failed email can be requested again at once', async () => {
   const off = await listen({ isMailReady: false });
   const { status } = await call('POST', '/auth/forgot', { url: off, body: { email } });
   assert.equal(status, 503);
+});
+
+test('account is deleted with all its data and only by password', async () => {
+  const { email, token, user } = await register();
+  const other = await register();
+  for (const owner of [token, other.token]) {
+    await call('POST', '/water', {
+      token: owner,
+      body: { amount: 250, time: '10:00', date: today },
+    });
+  }
+  await forgot(email);
+  await waitForCode(email);
+  const second = await call('POST', '/auth/signin', {
+    body: { email, password: PASSWORD, client: 'app' },
+  });
+  const remove = body => call('POST', '/user/delete', { token, body });
+  const count = async id =>
+    Promise.all([
+      User.countDocuments({ _id: id }),
+      ...[Entry, DayNorma, Session, ResetCode].map(model =>
+        model.countDocuments({ user: id })
+      ),
+    ]);
+
+  for (const body of [{}, { password: '' }, { password: 'wrong' }]) {
+    const answer = await remove(body);
+    assert.deepEqual([answer.status, answer.body.field], [400, 'password']);
+  }
+  assert.deepEqual(await count(user.id), [1, 1, 1, 2, 1]);
+
+  assert.equal((await remove({ password: PASSWORD })).status, 204);
+  assert.deepEqual(await count(user.id), [0, 0, 0, 0, 0]);
+  assert.deepEqual(await count(other.user.id), [1, 1, 1, 1, 0]);
+
+  for (const old of [token, second.body.token]) {
+    const day = await call('GET', `/water/day?date=${today}`, { token: old });
+    assert.equal(day.status, 401);
+  }
+  const signIn = await call('POST', '/auth/signin', {
+    body: { email, password: PASSWORD },
+  });
+  assert.equal(signIn.status, 401);
+  const again = await call('POST', '/auth/signup', {
+    body: { email, password: PASSWORD },
+  });
+  assert.equal(again.status, 201); // пошта знову вільна
+});
+
+test('guest cannot delete an account', async () => {
+  const { status } = await call('POST', '/user/delete', {
+    body: { password: PASSWORD },
+  });
+  assert.equal(status, 401);
 });
 
 test('sign in attempts are limited', async () => {

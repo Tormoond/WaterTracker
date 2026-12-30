@@ -7,10 +7,12 @@ import { EmailField, ErrorText, PasswordField } from '../components/field';
 import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
+import { usePrivacy } from '../helpers/use-privacy';
 import { checkEmail, checkPassword, checkRepeat } from '../helpers/validate';
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
+  const openPrivacy = usePrivacy();
   const { errors, isBusy, clearError, submit } = useForm();
   const passwordRef = useRef(null);
   const repeatRef = useRef(null);
@@ -73,6 +75,11 @@ export default function SignUpScreen() {
         />
         <ErrorText>{errors.form}</ErrorText>
         <Button title="Sign up" isBusy={isBusy} onPress={send} />
+        <FormLink
+          text="By signing up you accept the"
+          action="Privacy policy"
+          onPress={openPrivacy}
+        />
         <FormLink
           text="Already have an account?"
           action="Sign in"

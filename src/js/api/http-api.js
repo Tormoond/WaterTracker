@@ -43,8 +43,10 @@ const get = path => {
 };
 
 const send = (method, path, body) => {
-  pending.clear(); // після зміни старі відповіді вже не підходять
-  return request(method, path, body);
+  // Після зміни старі відповіді вже не підходять, як і ті, що запитали,
+  // доки сервер її зберігав
+  pending.clear();
+  return request(method, path, body).finally(() => pending.clear());
 };
 
 // --- Користувач ---
@@ -70,6 +72,10 @@ export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
   const passwords = newPassword ? { oldPassword, newPassword } : {};
   return (await send('PATCH', '/user', { ...profile, ...passwords })).user;
 };
+
+// Назавжди: акаунт разом з усіма записами
+export const deleteAccount = password =>
+  send('POST', '/user/delete', { password });
 
 export const updateNorma = async norma =>
   (await send('PATCH', '/user/norma', { norma, date: getDateKey() })).user;

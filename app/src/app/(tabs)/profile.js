@@ -7,6 +7,8 @@ import { TabScreen } from '../../components/tab-screen';
 import { useAuth } from '../../context/auth-context';
 import { useStyles } from '../../context/theme-context';
 import { formatLiters } from '../../helpers/format';
+import { usePrivacy } from '../../helpers/use-privacy';
+import { AccountModal } from '../../modals/account-modal';
 import { ConfirmModal } from '../../modals/confirm-modal';
 import { NormaModal } from '../../modals/norma-modal';
 import { PasswordModal } from '../../modals/password-modal';
@@ -63,6 +65,7 @@ const Row = ({ icon, title, value, color = 'action', isFirst, onPress }) => {
 export default function ProfileScreen() {
   const styles = useStyles(createStyles);
   const { user, signOut } = useAuth();
+  const openPrivacy = usePrivacy();
   const [modal, setModal] = useState(null);
 
   if (!user) return null; // щойно вийшли, екран уже закривається
@@ -112,10 +115,24 @@ export default function ProfileScreen() {
         <View style={[styles.list, { marginTop: 16 }]}>
           <Row
             isFirst
+            icon="shield"
+            title="Privacy policy"
+            onPress={openPrivacy}
+          />
+        </View>
+        <View style={[styles.list, { marginTop: 16 }]}>
+          <Row
+            isFirst
             icon="logout"
             title="Log out"
             color="danger"
             onPress={() => setModal('logout')}
+          />
+          <Row
+            icon="trash"
+            title="Delete account"
+            color="danger"
+            onPress={() => setModal('account')}
           />
         </View>
       </TabScreen>
@@ -123,6 +140,7 @@ export default function ProfileScreen() {
       {modal === 'norma' && <NormaModal onClose={close} />}
       {modal === 'profile' && <ProfileModal onClose={close} />}
       {modal === 'password' && <PasswordModal onClose={close} />}
+      {modal === 'account' && <AccountModal onClose={close} />}
       {modal === 'logout' && (
         <ConfirmModal
           title="Log out"

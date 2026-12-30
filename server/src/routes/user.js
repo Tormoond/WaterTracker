@@ -3,9 +3,13 @@ import { z } from 'zod';
 import { HttpError } from '../http-error.js';
 import { authenticate } from '../middlewares/authenticate.js';
 import { toPublicUser } from '../models/user.js';
+import { deleteAccount } from '../services/account.js';
 import { hashPassword, verifyPassword } from '../services/passwords.js';
 import { deleteResetCode } from '../services/reset-codes.js';
-import { deleteOtherSessions } from '../services/sessions.js';
+import {
+  clearSessionCookie,
+  deleteOtherSessions,
+} from '../services/sessions.js';
 import { saveDayNorma } from '../services/water.js';
 import { date, email, norma, password, validate } from '../validate.js';
 
@@ -36,6 +40,12 @@ const profileSchema = z
   .partial();
 
 const normaSchema = z.object({ norma, date });
+const deleteSchema = z.object({
+  password: z
+    .string('Enter your password')
+    .min(1, 'Enter your password')
+    .max(200, 'The password is incorrect'),
+});
 
 export const userRouter = Router();
 userRouter.use(authenticate);
@@ -83,4 +93,15 @@ userRouter.patch('/norma', async (req, res) => {
   await user.save();
   await saveDayNorma(user, data.date);
   res.json({ user: toPublicUser(user) });
+});
+
+// POST, а не DELETE: у запиті є пароль, а тіло DELETE дорогою може загубитися
+userRouter.post('/delete', async (req, res) => {
+  const data = validate(deleteSchema, req.body);
+  if (!(await verifyPassword(data.password, req.user.password))) {
+    throw new HttpError(400, 'The password is incorrect', 'password');
+  }
+  await deleteAccount(req.user._id);
+  clearSessionCookie(res);
+  res.status(204).end();
 });

@@ -9,11 +9,13 @@ import { openWaterModal } from './water-modal-handler';
 const HINT = 'Add the water you drank that day';
 const modalRef = getModal('day');
 let shownDate = null;
+let lastRender = 0;
 
 const render = async () => {
+  const id = (lastRender += 1);
   const date = shownDate;
   const day = await getDay(date);
-  if (date !== shownDate) return; // вже відкрили інший день
+  if (id !== lastRender) return; // відкрили інший день або дані вже новіші
   const setText = (name, text) => {
     modalRef.querySelector(name).textContent = text;
   };

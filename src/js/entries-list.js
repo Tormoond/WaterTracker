@@ -24,6 +24,7 @@ const createItem = entry => {
   const label = `${entry.amount} ml, ${time}`;
   const itemRef = document.createElement('li');
   itemRef.className = 'entries-item';
+  itemRef.dataset.entry = entry.id;
 
   const linkRef = createButton('entries-link', `Edit ${label}`, () =>
     openWaterModal({ entry })
@@ -36,7 +37,7 @@ const createItem = entry => {
   const deleteRef = createButton(
     'icon-button entries-delete',
     `Delete ${label}`,
-    () => openDeleteModal(entry.id, () => itemRef.remove())
+    () => openDeleteModal(entry.id)
   );
   deleteRef.append(createIcon('icon-trash', 20));
 

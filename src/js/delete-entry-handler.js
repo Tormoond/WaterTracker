@@ -6,20 +6,23 @@ import { notifyError } from './notification';
 
 const confirmRef = document.querySelector('.js-delete-confirm');
 let deletedId = null;
-let removeRow = null;
 
-// onDeleted прибирає рядок одразу: доки список оновлюється, його могли б
-// видалити вдруге
-export const openDeleteModal = (id, onDeleted) => {
+// Прибираємо рядок одразу: доки список оновлюється, його могли б видалити
+// вдруге. Шукаємо за id, бо список могли перемалювати, доки чекали сервер
+const removeRows = id =>
+  document
+    .querySelectorAll(`[data-entry="${CSS.escape(id)}"]`)
+    .forEach(ref => ref.remove());
+
+export const openDeleteModal = id => {
   deletedId = id;
-  removeRow = onDeleted;
   openModal('delete');
 };
 
 confirmRef?.addEventListener('click', async () => {
   try {
     await whileBusy(confirmRef, () => deleteEntry(deletedId));
-    removeRow();
+    removeRows(deletedId);
     closeModal('delete');
   } catch (error) {
     notifyError(error);

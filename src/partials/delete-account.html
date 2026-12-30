@@ -1,0 +1,35 @@
+<section class="section auth-section">
+  <div class="container auth-container">
+    <load src="partials/auth-hero.html" />
+    <form class="auth-form js-delete-page-form" novalidate>
+      <h1 class="auth-title">Delete account</h1>
+      <p>
+        Enter the email and password of your Tracker of Water account. Your profile, photo, daily norma and all water records will be deleted at once and forever.
+      </p>
+      <div class="field">
+        <label class="field-label" for="email">Email</label>
+        <input class="field-input" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" aria-describedby="email-error" />
+        <p class="field-error" id="email-error" data-error-for="email"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="password">Password</label>
+        <div class="field-password">
+          <input class="field-input" type="password" id="password" name="password" autocomplete="current-password" aria-describedby="password-error" />
+          <load src="partials/password-toggle.html" />
+        </div>
+        <p class="field-error" id="password-error" data-error-for="password"></p>
+      </div>
+      <button class="button is-danger" type="submit">Delete account</button>
+      <p class="auth-text">
+        In the app: Profile → Delete account. Cannot sign in? Write to
+        <load src="partials/contact.html" />
+      </p>
+      <p class="auth-note"><a class="text-button" href="./privacy.html">Privacy policy</a></p>
+    </form>
+    <div class="auth-form js-delete-page-done" hidden>
+      <h1 class="auth-title" tabindex="-1">Account deleted</h1>
+      <p>Your account and all its data are gone. Thank you for using Tracker of Water.</p>
+      <a class="button" href="./index.html">Home page</a>
+    </div>
+  </div>
+</section>

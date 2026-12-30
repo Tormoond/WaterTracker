@@ -40,6 +40,7 @@ if (monthRef) {
   let shownMonth = getFirstDay(new Date());
   let shownDays = [];
   let activeDate = getDateKey();
+  let lastRender = 0;
 
   const renderInfo = () => {
     const day = shownDays.find(({ date }) => date === activeDate);
@@ -126,9 +127,12 @@ if (monthRef) {
   };
 
   const render = async () => {
-    const month = shownMonth;
-    const days = await getMonth(month.getFullYear(), month.getMonth());
-    if (month === shownMonth) renderDays(days); // не перегорнули далі
+    const id = (lastRender += 1);
+    const days = await getMonth(
+      shownMonth.getFullYear(),
+      shownMonth.getMonth()
+    );
+    if (id === lastRender) renderDays(days); // не перегорнули далі
   };
   const update = () => render().catch(notifyError);
 

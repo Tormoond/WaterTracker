@@ -162,6 +162,18 @@ export const updateNorma = async norma => {
   return toPublicUser(user);
 };
 
+// Назавжди: акаунт разом з усіма записами
+export const deleteAccount = async password => {
+  const current = openSession().user;
+  if ((await hashPassword(password, current.salt)) !== current.password) {
+    throw new ApiError('The password is incorrect', 'password');
+  }
+  const { db, user } = openSession();
+  [db.users, db.entries, db.normas].forEach(table => delete table[user.id]);
+  writeDb(db);
+  localStorage.removeItem(SESSION_KEY);
+};
+
 // --- Вода ---
 
 export const getDay = async (date = getDateKey()) => {

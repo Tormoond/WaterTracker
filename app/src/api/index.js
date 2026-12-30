@@ -15,6 +15,8 @@ export const resetPassword = data =>
 export const getSession = () => request('GET', '/auth/session');
 
 export const updateUser = data => request('PATCH', '/user', data);
+export const deleteAccount = password =>
+  request('POST', '/user/delete', { password });
 export const updateNorma = norma =>
   request('PATCH', '/user/norma', { norma, date: getDateKey() });
 

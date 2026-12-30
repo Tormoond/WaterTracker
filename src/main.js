@@ -17,6 +17,7 @@ import './js/user-menu-handler';
 import './js/profile-modal-handler';
 import './js/password-modal-handler';
 import './js/log-out-handler';
+import './js/delete-account-handler';
 
 // Tracker
 import './js/tabs-handler';

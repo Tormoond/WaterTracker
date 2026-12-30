@@ -15,7 +15,8 @@
     "preview:demo": "vite preview --base=/WaterTracker/ --outDir ../dist-demo",
     "postinstall": "npm --prefix server install",
     "app": "npm --prefix app start",
-    "apk": "npm --prefix app run apk"
+    "apk": "npm --prefix app run apk",
+    "store": "npm --prefix app run store"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

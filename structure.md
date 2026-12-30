@@ -32,6 +32,8 @@ WaterTracker/
 │   ├── signup.html                # реєстрація
 │   ├── reset.html                 # скидання пароля
 │   ├── home.html                  # трекер (лише після входу)
+│   ├── privacy.html               # політика приватності (для всіх)
+│   ├── delete-account.html        # видалення акаунта без застосунку
 │   ├── main.js                    # точка входу JS — тільки import-и
 │   ├── partials/                  # HTML-секції
 │   │   ├── head.html              # спільний <head>
@@ -129,7 +131,8 @@ WaterTracker/
 ```
 
 - `<body data-page="guest">` — сторінка для гостей, `data-page="user"` — лише
-  після входу. Перенаправляє `js/page-guard.js`.
+  після входу, `data-page="public"` — для всіх (політика приватності, видалення
+  акаунта). Перенаправляє `js/page-guard.js`.
 - Обгортка секції: `<section class="section назва-section">` + `.container`.
 - Іконки: `<svg><use href="./img/icons.svg#icon-name"></use></svg>`. У JS —
   `createIcon('icon-name', 16)`.
@@ -272,6 +275,7 @@ WaterTracker/
 | `GET /api/auth/session`            | `{ user }` або `{ user: null }` для гостя   |
 | `PATCH /api/user`                  | ім'я, email, стать, фото, пароль            |
 | `PATCH /api/user/norma`            | `{ norma, date }`                           |
+| `POST /api/user/delete`            | `{ password }`: акаунт і всі дані назавжди  |
 | `GET /api/water/day?date=`         | записи й підсумок дня                       |
 | `GET /api/water/month?month=`      | підсумки всіх днів, `month` — `YYYY-MM`     |
 | `POST /api/water`                  | `{ amount, time, date }`                    |
@@ -287,6 +291,18 @@ WaterTracker/
 - **Застосунок** додає до signup/signin `client: 'app'`, отримує `token` у
   відповіді й надсилає його в заголовку `Authorization: Bearer …`.
 - Сесія живе 30 днів. Зміна пароля завершує вхід на інших пристроях.
+
+### Видалення акаунта
+
+Його вимагають Google Play та App Store. Акаунт видаляється разом із записами,
+нормами, сесіями й кодом скидання, лише за паролем (`services/account.js`).
+
+- Профіль → Delete account: у застосунку й на сайті.
+- `delete-account.html` — для тих, у кого застосунку вже немає. Адресу цієї
+  сторінки вказуємо в анкеті Google Play.
+
+З'явилися нові дані користувача — додай їх видалення в `services/account.js` і
+опиши в `partials/privacy.html`.
 
 ### Скидання пароля
 
@@ -390,6 +406,7 @@ npm test              # тести API
 npm run build         # збірка сайту в dist/
 npm start             # API і зібраний сайт разом: http://localhost:3000
 npm run apk           # збірка APK у хмарі Expo
+npm run store         # збірка для Google Play (AAB)
 npm run build:demo    # демо без сервера в dist-demo/
 npm run preview:demo  # подивитися демо
 ```
@@ -422,6 +439,10 @@ npm run preview:demo  # подивитися демо
 2. `npx eas-cli@latest login` — вхід в акаунт Expo (один раз).
 3. `npm run apk` — перевірить сервер і збере APK. Посилання з відповіді
    відкрити на телефоні.
+
+**Застосунок для Google Play (AAB)**: `npm run store`. Перед збіркою перевіряє
+сервер, `privacy.html` і `delete-account.html`. Контакти для цих сторінок — у
+`src/partials/contact.html` (пошта) і `src/partials/privacy.html` (ім'я).
 
 Що не надсилається на збірку — у `.easignore`. Він замінює всі `.gitignore`,
 тож нові правила додаємо в обидва.

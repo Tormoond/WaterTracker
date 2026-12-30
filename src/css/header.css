@@ -149,6 +149,10 @@
   border-radius: 10px;
 }
 
+.user-menu .user-menu-link.is-danger {
+  color: var(--danger);
+}
+
 /* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
 @media (hover: hover) {
   .user-menu-toggle:hover {

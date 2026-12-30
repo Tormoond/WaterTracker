@@ -29,6 +29,7 @@
 @import url('./month.css');
 @import url('./profile.css');
 @import url('./tabbar.css');
+@import url('./legal.css');
 
 /* 5. Модальні вікна */
 @import url('./modals/counter.css');

@@ -1,36 +1,37 @@
 .field-label {
   display: block;
   margin-bottom: 8px;
-  font-size: 18px;
-  line-height: 1.33;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .field-input {
   display: block;
   width: 100%;
-  height: 44px;
-  padding: 0 10px;
+  height: 54px;
+  padding: 0 16px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-control);
   font-size: 16px;
-  color: var(--accent);
-  background-color: var(--background);
+  color: var(--main);
+  background-color: var(--surface);
   transition: border-color var(--transition);
 }
 
 .field-input::placeholder {
-  color: var(--muted);
+  color: var(--note);
   opacity: 1;
 }
 
 .field-input:focus {
   outline: none;
   border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .field-input[aria-invalid='true'] {
   border-color: var(--danger);
-  color: var(--danger);
+  box-shadow: none;
 }
 
 .field-password {
@@ -38,7 +39,7 @@
 }
 
 .field-password .field-input {
-  padding-right: 44px;
+  padding-right: 50px;
 }
 
 .field-input::-ms-reveal {
@@ -47,14 +48,8 @@
 
 .field-eye {
   position: absolute;
-  top: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 44px;
-  color: var(--accent);
+  top: 5px;
+  right: 5px;
 }
 
 .field-eye-on,
@@ -69,7 +64,6 @@
 .field-error {
   margin-top: 4px;
   font-size: 14px;
-  line-height: 1.29;
   color: var(--danger);
 }
 
@@ -83,24 +77,36 @@
   gap: 0 24px;
 }
 
+.radio-group .field-label {
+  margin-bottom: 0;
+}
+
 .radio {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: 44px;
   cursor: pointer;
 }
 
 .radio input {
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 20px;
+  height: 20px;
   margin: 0;
-  border: 1px solid var(--accent);
+  border: 1.5px solid var(--note);
   border-radius: 50%;
-  background-color: transparent;
   cursor: pointer;
+  transition: border-width var(--transition);
 }
 
 .radio input:checked {
-  background: radial-gradient(circle, var(--accent) 3px, transparent 3.5px);
+  border: 6px solid var(--action);
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .field-input:not(:focus, [aria-invalid='true']):hover {
+    border-color: var(--accent-soft);
+  }
 }

@@ -4,15 +4,25 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "preview": {
-      "distribution": "internal",
+    "base": {
       "autoIncrement": true,
       "node": "22.23.3",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://water-tracker-g3ut.onrender.com"
+      }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
       "android": {
         "buildType": "apk"
-      },
-      "env": {
-        "EXPO_PUBLIC_API_URL": ""
+      }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "android": {
+        "buildType": "app-bundle"
       }
     }
   }

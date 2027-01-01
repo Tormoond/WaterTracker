@@ -1,71 +1,36 @@
 <section class="section auth-section">
   <div class="container auth-container">
-    <svg class="auth-bottle" viewBox="0 0 574 548" aria-hidden="true">
-      <use href="./img/decor.svg#bottle"></use>
-    </svg>
+    <load src="partials/auth-hero.html" />
     <form class="auth-form js-sign-up-form" novalidate>
-      <h1 class="auth-title">Sign Up</h1>
+      <h1 class="auth-title">Sign up</h1>
       <div class="field">
-        <label class="field-label" for="email">Enter your email</label>
-        <input
-          class="field-input"
-          type="email"
-          id="email"
-          name="email"
-          placeholder="E-mail"
-          autocomplete="email"
-          aria-describedby="email-error"
-        />
+        <label class="field-label" for="email">Email</label>
+        <input class="field-input" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" aria-describedby="email-error" />
         <p class="field-error" id="email-error" data-error-for="email"></p>
       </div>
       <div class="field">
-        <label class="field-label" for="password">Enter your password</label>
+        <label class="field-label" for="password">Password</label>
         <div class="field-password">
-          <input
-            class="field-input"
-            type="password"
-            id="password"
-            name="password"
-            placeholder="Password"
-            autocomplete="new-password"
-            aria-describedby="password-error"
-          />
-          <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
-            <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
-              <use href="./img/icons.svg#icon-eye-slash"></use>
-            </svg>
-            <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
-              <use href="./img/icons.svg#icon-eye"></use>
-            </svg>
-          </button>
+          <input class="field-input" type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" aria-describedby="password-error" />
+          <load src="partials/password-toggle.html" />
         </div>
         <p class="field-error" id="password-error" data-error-for="password"></p>
       </div>
       <div class="field">
         <label class="field-label" for="repeat-password">Repeat password</label>
         <div class="field-password">
-          <input
-            class="field-input"
-            type="password"
-            id="repeat-password"
-            name="repeatPassword"
-            placeholder="Repeat password"
-            autocomplete="new-password"
-            aria-describedby="repeat-password-error"
-          />
-          <button class="field-eye js-password-toggle" type="button" aria-label="Show password" aria-pressed="false">
-            <svg class="field-eye-off" width="16" height="16" aria-hidden="true">
-              <use href="./img/icons.svg#icon-eye-slash"></use>
-            </svg>
-            <svg class="field-eye-on" width="16" height="16" aria-hidden="true">
-              <use href="./img/icons.svg#icon-eye"></use>
-            </svg>
-          </button>
+          <input class="field-input" type="password" id="repeat-password" name="repeatPassword" autocomplete="new-password" aria-describedby="repeat-password-error" />
+          <load src="partials/password-toggle.html" />
         </div>
         <p class="field-error" id="repeat-password-error" data-error-for="repeatPassword"></p>
       </div>
-      <button class="button auth-button" type="submit">Sign Up</button>
-      <a class="auth-link" href="./signin.html">Sign in</a>
+      <button class="button" type="submit">Sign up</button>
+      <p class="auth-note">
+        By signing up you accept the <a class="text-button" href="./privacy.html">Privacy policy</a>
+      </p>
+      <p class="auth-note">
+        Already have an account? <a class="text-button" href="./signin.html">Sign in</a>
+      </p>
     </form>
   </div>
 </section>

@@ -1,63 +1,65 @@
 .welcome-section {
   flex-grow: 1;
-  overflow-x: clip; /* пляшка на планшеті виходить за край екрана */
 }
 
-.welcome-waves {
-  position: absolute;
-  inset: 0;
-  z-index: -3; /* під бульбашками з background.css */
-  overflow: hidden;
-  pointer-events: none;
+.welcome-container {
+  display: grid;
+  gap: 28px;
 }
 
-.welcome-waves svg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 952px;
+/* На низькому екрані пляшка менша, щоб кнопку було видно без прокрутки */
+.welcome-hero {
+  --bottle: clamp(150px, 30vh, 230px);
+  /* на телефоні небо йде від краю до краю й заходить під шапку */
+  --scene-inset: -82px calc(-1 * max(20px, env(safe-area-inset-right))) 0
+    calc(-1 * max(20px, env(safe-area-inset-left)));
+  --scene-water: var(--background);
 }
 
 .welcome-title {
-  font-size: 28px;
+  font-size: 34px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .welcome-text {
-  margin-top: 16px;
-  font-size: 24px;
-  line-height: 30px;
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 26px;
+  text-wrap: balance;
+  color: var(--note);
 }
 
 .welcome-subtitle {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 20px;
-}
-
-.welcome-intro .welcome-subtitle {
-  margin-top: 24px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
 }
 
 .welcome-benefits {
   display: grid;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: 28px;
 }
 
 .welcome-benefit {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  font-weight: 500;
 }
 
 .welcome-benefit-icon {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  box-sizing: content-box;
+  width: 24px;
+  height: 24px;
+  padding: 10px;
+  border-radius: 50%;
   color: var(--accent);
+  background-color: var(--surface);
 }
 
 .welcome-button {
@@ -65,70 +67,55 @@
 }
 
 .welcome-reasons {
-  margin-top: 40px;
-  padding: 24px 16px;
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-panel);
+  padding: 24px 20px;
 }
 
 .welcome-reasons-list {
   display: grid;
-  gap: 16px;
-  margin-top: 12px;
+  gap: 14px;
+  margin-top: 16px;
 }
 
 .welcome-reason {
   position: relative;
-  padding-left: 16px;
+  padding-left: 22px;
 }
 
+/* сонечко замість крапки */
 .welcome-reason::before {
   content: '';
   position: absolute;
-  top: calc(50% - 4px);
+  top: 6px;
   left: 0;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background-color: var(--accent);
-}
-
-.welcome-bottle {
-  display: none;
+  background-color: var(--done);
 }
 
 @media (min-width: 768px) {
-  .welcome-section {
-    padding-bottom: 50px;
+  .welcome-hero {
+    --bottle: 340px;
+    --scene-inset: 0;
+    --scene-water: transparent;
+    --front-radius: var(--radius-card);
+    --shore: calc(var(--bottle) * 0.11);
+
+    min-height: 460px;
   }
 
-  .welcome-container {
-    position: relative;
-  }
-
-  .welcome-waves svg {
-    height: 800px;
+  .welcome-hero .scene {
+    border-radius: var(--radius-card);
   }
 
   .welcome-title {
-    font-size: 36px;
-    line-height: 42px;
+    font-size: 48px;
+    line-height: 54px;
   }
 
   .welcome-text {
-    font-size: 26px;
-    line-height: 32px;
-  }
-
-  .welcome-benefits {
-    grid-template-columns: repeat(3, auto);
-    justify-content: space-between;
-  }
-
-  .welcome-benefit-icon {
-    width: 40px;
-    height: 40px;
+    font-size: 20px;
+    line-height: 28px;
   }
 
   .welcome-button {
@@ -136,66 +123,44 @@
   }
 
   .welcome-reasons {
-    width: 494px;
-    margin-top: 60px;
-    padding: 32px 24px;
+    padding: 32px;
   }
 
-  .welcome-bottle {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: -1;
-    display: block;
-    width: 403px;
-    transform: translateX(82px);
-  }
-}
-
-@media (min-width: 900px) {
-  .welcome-bottle {
-    transform: none;
+  .welcome-reasons-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px 32px;
   }
 }
 
 @media (min-width: 1280px) {
   .welcome-section {
-    padding: 80px 0 30px;
+    padding-top: 16px;
   }
 
   .welcome-container {
-    display: grid;
-    grid-template-columns: 494px 494px;
-    justify-content: center;
-    align-content: start;
-    gap: 26px;
-    min-height: 618px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 64px;
+    align-items: center;
   }
 
-  .welcome-waves svg {
-    height: 432px;
+  .welcome-hero {
+    --bottle: 440px;
+
+    order: 1;
+    min-height: 560px;
   }
 
-  .welcome-intro .welcome-subtitle {
-    margin-top: 24px;
-  }
-
-  .welcome-benefits {
-    grid-template-columns: auto;
-    justify-content: start;
-  }
-
-  .welcome-button {
-    width: 384px;
+  .welcome-title {
+    font-size: 56px;
+    line-height: 62px;
   }
 
   .welcome-reasons {
-    align-self: start;
-    margin-top: 34px;
+    grid-column: 1 / -1;
+    order: 2;
   }
 
-  .welcome-bottle {
-    right: 12px;
-    width: 291px;
+  .welcome-reasons-list {
+    grid-template-columns: repeat(4, 1fr);
   }
 }

@@ -1,6 +1,8 @@
 import { notifyError } from './notification';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Ті самі правила, що й на сервері (server/src/validate.js)
+const EMAIL_PATTERN =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@(?:[a-z\d]+(?:-+[a-z\d]+)*\.)+[a-z\d-]{2,}$/i;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 64;
 
@@ -31,6 +33,18 @@ export const validatePassword = value =>
 export const validateCode = value =>
   /^\d{6}$/.test(value.trim()) ? '' : 'Enter the 6-digit code';
 
+// Поки триває дія, кнопка заблокована й показує кільце: другий дотик не спрацює
+export const whileBusy = async (buttonRef, action) => {
+  buttonRef.disabled = true;
+  buttonRef.setAttribute('aria-busy', 'true');
+  try {
+    await action();
+  } finally {
+    buttonRef.disabled = false;
+    buttonRef.removeAttribute('aria-busy');
+  }
+};
+
 // validate: () => ({ назваПоля: 'текст помилки' або '' })
 export const handleSubmit = (formRef, { validate, submit }) => {
   const buttonRef = formRef.querySelector('[type="submit"]');
@@ -51,14 +65,11 @@ export const handleSubmit = (formRef, { validate, submit }) => {
       return;
     }
 
-    buttonRef.disabled = true;
     try {
-      await submit();
+      await whileBusy(buttonRef, submit);
     } catch (error) {
       if (error.field) setError(formRef, error.field, error.message);
       else notifyError(error);
-    } finally {
-      buttonRef.disabled = false;
     }
   });
 };

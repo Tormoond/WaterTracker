@@ -43,8 +43,10 @@ const get = path => {
 };
 
 const send = (method, path, body) => {
-  pending.clear(); // після зміни старі відповіді вже не підходять
-  return request(method, path, body);
+  // Після зміни старі відповіді вже не підходять, як і ті, що запитали,
+  // доки сервер її зберігав
+  pending.clear();
+  return request(method, path, body).finally(() => pending.clear());
 };
 
 // --- Користувач ---
@@ -66,20 +68,24 @@ export const resetPassword = async ({ email, code, password }) =>
 
 export const getCurrentUser = async () => (await get('/auth/session')).user;
 
-export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
-  const passwords = newPassword ? { oldPassword, newPassword } : {};
-  return (await send('PATCH', '/user', { ...profile, ...passwords })).user;
-};
+// oldPassword потрібен, щоб змінити пароль або пошту
+export const updateUser = async data =>
+  (await send('PATCH', '/user', data)).user;
+
+// Назавжди: акаунт разом з усіма записами
+export const deleteAccount = password =>
+  send('POST', '/user/delete', { password });
 
 export const updateNorma = async norma =>
   (await send('PATCH', '/user/norma', { norma, date: getDateKey() })).user;
 
 // --- Вода ---
 
-export const getToday = () => get(`/water/day?date=${getDateKey()}`);
+// date: 'YYYY-MM-DD', без нього — сьогодні
+export const getDay = (date = getDateKey()) => get(`/water/day?date=${date}`);
 
-export const addEntry = async ({ amount, time }) =>
-  (await send('POST', '/water', { amount, time, date: getDateKey() })).entry;
+export const addEntry = async ({ amount, time, date = getDateKey() }) =>
+  (await send('POST', '/water', { amount, time, date })).entry;
 
 export const updateEntry = async (id, { amount, time }) =>
   (await send('PATCH', `/water/${id}`, { amount, time })).entry;

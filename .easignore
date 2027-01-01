@@ -5,6 +5,11 @@
 /server
 /src
 /.github
+# Навички для Claude: у .claude є посилання на папки, а Windows не дає їх
+# копіювати, і збірка зупиняється
+/.claude
+/.agents
+/skills-lock.json
 /render.yaml
 
 # З .gitignore

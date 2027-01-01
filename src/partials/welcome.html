@@ -1,37 +1,36 @@
 <section class="section welcome-section" id="welcome">
-  <div class="welcome-waves" aria-hidden="true">
-    <svg class="for-mobile"><use href="./img/decor.svg#waves-mobile"></use></svg>
-    <svg class="for-tablet"><use href="./img/decor.svg#waves-tablet"></use></svg>
-    <svg class="for-desktop"><use href="./img/decor.svg#waves-desktop"></use></svg>
-  </div>
   <div class="container welcome-container">
+    <div class="still-hero welcome-hero">
+      <load src="partials/scene.html" />
+      <load src="partials/live-bottle.html" />
+      <load src="partials/scene-front.html" />
+    </div>
     <div class="welcome-intro">
       <h1 class="welcome-title">Water consumption tracker</h1>
-      <p class="welcome-text">Record daily water intake and track</p>
-      <h2 class="welcome-subtitle">Tracker Benefits</h2>
+      <p class="welcome-text">Record the water you drink and reach your norma every day</p>
+      <a class="button welcome-button" href="./signup.html">Try tracker</a>
       <ul class="welcome-benefits">
         <li class="welcome-benefit">
           <svg class="welcome-benefit-icon" aria-hidden="true">
             <use href="./img/icons.svg#icon-calendar"></use>
           </svg>
-          Habit drive
+          Build a daily habit
         </li>
         <li class="welcome-benefit">
           <svg class="welcome-benefit-icon" aria-hidden="true">
             <use href="./img/icons.svg#icon-statistics"></use>
           </svg>
-          View statistics
+          See your statistics
         </li>
         <li class="welcome-benefit">
           <svg class="welcome-benefit-icon" aria-hidden="true">
             <use href="./img/icons.svg#icon-tools"></use>
           </svg>
-          Personal rate setting
+          Set your own daily norma
         </li>
       </ul>
-      <a class="button welcome-button" href="./signup.html">Try tracker</a>
     </div>
-    <div class="welcome-reasons">
+    <div class="card welcome-reasons">
       <h2 class="welcome-subtitle">Why drink water</h2>
       <ul class="welcome-reasons-list">
         <li class="welcome-reason">Supply of nutrients to all organs</li>
@@ -47,8 +46,5 @@
         </li>
       </ul>
     </div>
-    <svg class="welcome-bottle" viewBox="0 0 574 548" aria-hidden="true">
-      <use href="./img/decor.svg#bottle"></use>
-    </svg>
   </div>
 </section>

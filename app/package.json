@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo-google-fonts/roboto": "^0.4.3",
+    "@expo-google-fonts/rubik": "^0.4.2",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.18",
@@ -30,8 +31,9 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "svg": "node scripts/build-svg.js",
-    "apk": "node scripts/check-server.js && npx eas-cli@latest build --platform android --profile preview"
+    "assets": "node scripts/build-assets.js",
+    "apk": "node scripts/check-server.js && npx eas-cli@latest build --platform android --profile preview",
+    "store": "node scripts/check-server.js --store && npx eas-cli@latest build --platform android --profile production"
   },
   "private": true
 }

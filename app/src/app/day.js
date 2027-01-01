@@ -5,53 +5,47 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { deleteEntry } from '../api';
 import { AppText } from '../components/app-text';
 import { Background } from '../components/background';
-import { IconButton } from '../components/button';
 import { ErrorBanner } from '../components/error-banner';
+import { Header } from '../components/header';
+import { Skeleton } from '../components/skeleton';
 import { useStyles } from '../context/theme-context';
 import { formatDate, formatLiters } from '../helpers/format';
 import { useDay } from '../helpers/use-day';
 import { ConfirmModal } from '../modals/confirm-modal';
 import { WaterModal } from '../modals/water-modal';
 import { Entries } from '../sections/entries';
-import { GAP, MAX_WIDTH, RADIUS } from '../theme';
+import { CURVE, GAP, MAX_WIDTH, RADIUS } from '../theme';
 
 const createStyles = colors => ({
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 56,
-    paddingHorizontal: GAP - 6,
-  },
   summary: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     gap: 12,
-    marginBottom: 20,
+    marginBottom: 28,
     padding: 16,
-    borderWidth: 1,
-    borderColor: colors.surface,
-    borderRadius: RADIUS,
-    backgroundColor: colors.background,
-    boxShadow: colors.shadowCard,
-  },
-  panel: {
-    paddingVertical: 24,
-    paddingHorizontal: 12,
-    borderRadius: RADIUS,
+    borderRadius: RADIUS.card,
     backgroundColor: colors.surface,
-    boxShadow: colors.shadowPanel,
+    ...CURVE,
   },
+  value: { fontVariant: ['tabular-nums'] },
 });
 
-const Value = ({ label, value }) => (
-  <View style={{ flexShrink: 1, gap: 4 }}>
-    <AppText size={14}>{label}</AppText>
-    <AppText size={20} weight={700} color="accent">
-      {value}
-    </AppText>
-  </View>
-);
+const Value = ({ label, value }) => {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={{ flex: 1, gap: 4 }}>
+      <AppText size={13} color="note">
+        {label}
+      </AppText>
+      {value ? (
+        <AppText size={22} line={28} weight={700} style={styles.value}>
+          {value}
+        </AppText>
+      ) : (
+        <Skeleton width={56} height={20} style={{ marginVertical: 4 }} />
+      )}
+    </View>
+  );
+};
 
 const Day = ({ date }) => {
   const styles = useStyles(createStyles);
@@ -60,27 +54,13 @@ const Day = ({ date }) => {
   const [modal, setModal] = useState(null); // { name, entry }
 
   const close = () => setModal(null);
-  const closeAndReload = () => {
-    close();
-    reload();
-  };
   const goBack = () =>
     router.canGoBack() ? router.back() : router.replace('/home');
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
+    <View style={{ flex: 1 }}>
       <Background />
-      <View style={styles.top}>
-        <IconButton
-          name="chevron-left"
-          label="Back"
-          size={20}
-          onPress={goBack}
-        />
-        <AppText size={24} line={30} weight={500} role="heading">
-          {formatDate(date)}
-        </AppText>
-      </View>
+      <Header title={formatDate(date)} onBack={goBack} />
       <ScrollView
         contentContainerStyle={{
           width: '100%',
@@ -92,22 +72,24 @@ const Day = ({ date }) => {
         }}
       >
         <ErrorBanner>{error}</ErrorBanner>
-        {day && (
+        {(day || !error) && (
           <>
             <View style={styles.summary}>
-              <Value label="Drunk" value={formatLiters(day.total)} />
-              <Value label="Daily norma" value={formatLiters(day.norma)} />
-              <Value label="Fulfilled" value={`${day.percent}%`} />
-            </View>
-            <View style={styles.panel}>
-              <Entries
-                title="Water"
-                entries={day.entries}
-                onAdd={() => setModal({ name: 'water' })}
-                onEdit={entry => setModal({ name: 'water', entry })}
-                onDelete={entry => setModal({ name: 'delete', entry })}
+              <Value label="Drunk" value={day && formatLiters(day.total)} />
+              <Value
+                label="Daily norma"
+                value={day && formatLiters(day.norma)}
               />
+              <Value label="Reached" value={day && `${day.percent}%`} />
             </View>
+            <Entries
+              title="Water"
+              hint="Add the water you drank that day"
+              entries={day?.entries}
+              onAdd={() => setModal({ name: 'water' })}
+              onEdit={entry => setModal({ name: 'water', entry })}
+              onDelete={entry => setModal({ name: 'delete', entry })}
+            />
           </>
         )}
       </ScrollView>
@@ -117,7 +99,7 @@ const Day = ({ date }) => {
           date={date}
           entry={modal.entry}
           onClose={close}
-          onSaved={closeAndReload}
+          onSaved={reload}
         />
       )}
       {modal?.name === 'delete' && (
@@ -127,8 +109,11 @@ const Day = ({ date }) => {
           action="Delete"
           onClose={close}
           onConfirm={async () => {
-            await deleteEntry(modal.entry.id);
-            closeAndReload();
+            try {
+              await deleteEntry(modal.entry.id);
+            } finally {
+              await reload(); // запис уже могли видалити на іншому пристрої
+            }
           }}
         />
       )}

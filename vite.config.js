@@ -18,10 +18,11 @@ export default defineConfig(({ command }) => {
     },
     preview: { open: true },
     build: {
-      sourcemap: true,
+      sourcemap: false, // карти показували б усім вихідний код із коментарями
       emptyOutDir: true,
       rollupOptions: {
-        input: glob.sync('./src/*.html'), // кожен .html у src/ — окрема сторінка
+        // Кожен .html у src/ — окрема сторінка; шляхи повні, бо root — це src/
+        input: glob.sync('./src/*.html', { absolute: true }),
       },
       outDir: '../dist',
     },

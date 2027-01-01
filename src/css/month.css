@@ -1,5 +1,17 @@
-.month {
-  position: relative;
+/* Небо, на якому кожен виконаний день — сонце */
+.month-card {
+  margin-top: 12px;
+  padding: 12px clamp(8px, 3vw, 12px);
+  color: var(--on-deep);
+  background-color: var(--deep);
+}
+
+.month-card .icon-button {
+  color: inherit;
+}
+
+.month-card :focus-visible {
+  outline-color: var(--on-deep);
 }
 
 .month-head {
@@ -8,135 +20,187 @@
   justify-content: space-between;
 }
 
-.month-switch {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--accent);
-}
-
 .month-label {
-  min-width: 120px;
-  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.month-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  transition: color var(--transition);
-}
-
-.month-arrow:hover {
-  color: var(--warning);
-}
-
-.month-arrow:disabled {
-  color: var(--accent-soft);
-  opacity: 0.6;
-  cursor: default;
-}
-
+.month-week,
 .month-list {
   display: grid;
-  grid-template-columns: repeat(5, 34px);
-  justify-content: space-between;
-  row-gap: 16px;
-  margin-top: 16px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month-week {
+  padding: 4px 0;
+  font-size: 13px;
+  text-align: center;
+  color: var(--deep-note);
 }
 
 .month-day {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 34px;
-}
-
-.month-day-number {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid transparent;
+  width: 100%;
+  max-width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+
+/* Кільце довкола числа: яку частину норми випито (--percent) */
+.ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* На вузькому екрані кільця меншають, щоб не торкатися сусідніх */
+  width: min(36px, 100% - 8px);
+  aspect-ratio: 1;
   border-radius: 50%;
-  font-size: 14px;
-  background-color: var(--background);
-  transition: box-shadow var(--transition);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(
+      closest-side,
+      var(--deep) calc(100% - 3.5px),
+      transparent calc(100% - 3px)
+    ),
+    conic-gradient(var(--on-deep) var(--percent, 0%), var(--deep-line) 0);
 }
 
-.month-day.is-partial .month-day-number {
-  border-color: var(--warning);
+.ring.is-done {
+  border: 3px solid var(--done-border);
+  color: var(--on-done);
+  background: var(--done);
+  box-shadow: 0 1px 4px var(--done-shadow);
 }
 
-.month-day.is-today .month-day-number {
+.ring.is-sample {
+  --percent: 60%;
+}
+
+.month-legend .ring {
+  width: 16px;
+  border-width: 2px;
+}
+
+.month-day.is-today .ring {
   font-weight: 700;
-  color: var(--accent);
 }
 
-.month-day:not(:disabled):hover .month-day-number,
-.month-day.is-active .month-day-number {
-  box-shadow: var(--shadow-button);
+.month-day[aria-pressed='true'] .ring {
+  outline: 2px solid var(--on-deep);
+  outline-offset: 2px;
 }
 
 .month-day:disabled {
-  opacity: 0.5;
   cursor: default;
 }
 
-.month-day-percent {
-  min-height: 16px;
-  font-size: 10px;
-  line-height: 16px;
-  color: var(--muted);
+.month-day.is-future .ring {
+  color: var(--deep-note);
+  background: none;
+}
+
+.month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: var(--deep-note);
+}
+
+.month-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .month-info {
-  position: absolute;
-  bottom: 0;
-  left: -8px;
-  z-index: 1;
   display: grid;
-  gap: 16px;
-  width: calc(100% + 16px);
-  padding: 24px 12px;
-  border-radius: var(--radius);
-  background-color: var(--background);
-  box-shadow: var(--shadow-popover);
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
 }
 
 .month-info-date {
-  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-.month-info b {
-  margin-left: 4px;
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--accent);
+.month-info-text {
+  font-size: 15px;
+  color: var(--note);
+}
+
+.month-info-text h3 {
+  color: var(--main);
+}
+
+.month-info-percent {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--action);
+}
+
+.month-info-button {
+  grid-column: 1 / -1;
+}
+
+.month-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.month-stat {
+  padding: 14px clamp(10px, 3vw, 16px);
+  border-radius: var(--radius-control);
+}
+
+.month-stat dt {
+  font-size: 13px;
+  color: var(--note);
+}
+
+.month-stat dd {
+  font-size: clamp(16px, 4.7vw, 18px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .month-card .icon-button:not(:disabled):hover {
+    background-color: var(--deep-line);
+  }
+
+  .month-day:not(:disabled, [aria-pressed='true']):hover .ring {
+    outline: 2px solid var(--deep-line);
+    outline-offset: 2px;
+  }
 }
 
 @media (min-width: 768px) {
-  .month-list {
-    grid-template-columns: repeat(10, 34px);
-    row-gap: 20px;
-  }
-
-  .month-day-number {
-    width: 34px;
-    height: 34px;
-    font-size: 16px;
-  }
-
-  .month-day-percent {
-    font-size: 12px;
+  .month-card {
+    padding: 16px 24px;
   }
 
   .month-info {
-    left: 0;
-    width: 292px;
-    padding: 24px 16px;
+    grid-template-columns: 1fr auto auto;
+    gap: 20px;
+    padding: 16px 24px;
+  }
+
+  .month-info-button {
+    grid-column: auto;
+    width: auto;
   }
 }

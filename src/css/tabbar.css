@@ -1,0 +1,106 @@
+/* Навігація телефона, як у застосунку. На ширших екранах її немає */
+.tabbar {
+  position: fixed;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 16px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-popover);
+}
+
+.tabbar-link {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  align-content: center;
+  height: 52px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--note);
+  /* на дотик відповідають бульбашки (js/fizz.js) */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabbar-link[aria-current] {
+  color: var(--action-strong);
+  background-color: var(--border);
+}
+
+.tabbar-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.header-title {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  body[data-page='user'] {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  /* Вміст розчиняється під панеллю, а не визирає з-під неї */
+  body[data-page='user']::after {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    height: calc(88px + env(safe-area-inset-bottom));
+    background-image: linear-gradient(transparent, var(--background) 80%);
+    pointer-events: none;
+  }
+
+  /* Показуємо лише вибрану вкладку; доки JS не ввімкнувся — Today */
+  body[data-tab='history'] :is(.daily, .today, .profile),
+  body[data-tab='profile'] :is(.daily, .today, .month),
+  body:not([data-tab='history'], [data-tab='profile']) :is(.month, .profile) {
+    display: none;
+  }
+
+  /* На History і Profile замість логотипа — назва екрана */
+  :is([data-tab='history'], [data-tab='profile']) .logo {
+    display: none;
+  }
+
+  :is([data-tab='history'], [data-tab='profile']) .header-title {
+    display: block;
+    height: 52px;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 52px;
+  }
+
+  .month .section-title {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .month-card {
+    margin-top: 0;
+  }
+
+  /* Меню користувача — це вкладка Profile */
+  .user-menu {
+    display: none;
+  }
+
+  body[data-page='user'] > .notification {
+    bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  .tabbar,
+  .profile {
+    display: none;
+  }
+}

@@ -1,52 +1,34 @@
+.tracker-section {
+  padding: 8px 0 28px;
+}
+
 .tracker-container {
   display: grid;
-  gap: 40px;
+  gap: 28px;
+  max-width: 600px;
 }
 
-.tracker-panel {
-  position: relative;
+.tracker-side {
   display: grid;
-  gap: 24px;
+  gap: 28px;
   align-content: start;
-  padding: 24px 8px;
-  border-radius: var(--radius);
-  background-color: var(--surface);
-  box-shadow: var(--shadow-panel);
-}
-
-.panel-title {
-  font-size: 24px;
-  font-weight: 500;
-  line-height: 30px;
 }
 
 @media (min-width: 768px) {
-  .tracker-container {
-    gap: 44px;
-  }
-
-  .tracker-panel {
-    padding: 32px 24px;
-  }
-
-  .panel-title {
-    font-size: 26px;
-    line-height: 32px;
+  .tracker-section {
+    padding: 24px 0 44px;
   }
 }
 
 @media (min-width: 1280px) {
   .tracker-section {
-    padding: 20px 0 40px;
+    padding: 16px 0 40px;
   }
 
   .tracker-container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
+    gap: 28px;
     align-items: start;
-  }
-
-  .tracker-panel {
-    min-height: 680px;
+    max-width: 1280px; /* як у шапки: краї збігаються */
   }
 }

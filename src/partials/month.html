@@ -1,25 +1,54 @@
 <section class="month js-month" aria-labelledby="month-title">
-  <div class="month-head">
-    <h2 class="panel-title" id="month-title">Month</h2>
-    <div class="month-switch">
-      <button class="month-arrow js-month-prev" type="button" aria-label="Previous month">
-        <svg width="14" height="14" aria-hidden="true">
+  <h2 class="section-title" id="month-title">History</h2>
+  <div class="card month-card">
+    <div class="month-head">
+      <button class="icon-button js-month-prev" type="button" aria-label="Previous month">
+        <svg width="16" height="16" aria-hidden="true">
           <use href="./img/icons.svg#icon-chevron-left"></use>
         </svg>
       </button>
-      <span class="month-label js-month-label" aria-live="polite"></span>
-      <button class="month-arrow js-month-next" type="button" aria-label="Next month">
-        <svg width="14" height="14" aria-hidden="true">
+      <h3 class="month-label js-month-label" aria-live="polite"></h3>
+      <button class="icon-button js-month-next" type="button" aria-label="Next month">
+        <svg width="16" height="16" aria-hidden="true">
           <use href="./img/icons.svg#icon-chevron-right"></use>
         </svg>
       </button>
     </div>
+    <div class="month-week" aria-hidden="true">
+      <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span>
+      <span>Fri</span><span>Sat</span><span>Sun</span>
+    </div>
+    <ul class="month-list js-month-list"></ul>
+    <p class="month-legend" aria-hidden="true">
+      <span class="month-legend-item"><i class="ring is-sample"></i>Part of the norma</span>
+      <span class="month-legend-item"><i class="ring is-done"></i>Norma met</span>
+    </p>
   </div>
-  <ul class="month-list js-month-list"></ul>
-  <div class="month-info js-month-info" role="status" hidden>
-    <p class="month-info-date js-info-date"></p>
-    <p>Daily norma: <b class="js-info-norma"></b></p>
-    <p>Fulfillment of the daily norm: <b class="js-info-percent"></b></p>
-    <p>How many servings of water: <b class="js-info-servings"></b></p>
+  <div class="card month-info js-month-info" role="status">
+    <div class="month-info-text">
+      <h3 class="month-info-date js-info-date"></h3>
+      <p class="js-info-text"></p>
+    </div>
+    <b class="month-info-percent js-info-percent"></b>
+    <button class="button is-secondary month-info-button js-info-edit" type="button">
+      <svg width="20" height="20" aria-hidden="true">
+        <use href="./img/icons.svg#icon-edit"></use>
+      </svg>
+      Edit day
+    </button>
   </div>
+  <dl class="month-stats">
+    <div class="card month-stat">
+      <dt>Norma met</dt>
+      <dd class="js-stat-done">–</dd>
+    </div>
+    <div class="card month-stat">
+      <dt>Average</dt>
+      <dd class="js-stat-average">–</dd>
+    </div>
+    <div class="card month-stat">
+      <dt>Total</dt>
+      <dd class="js-stat-total">–</dd>
+    </div>
+  </dl>
 </section>

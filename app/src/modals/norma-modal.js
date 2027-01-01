@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { View } from 'react-native';
 import { updateNorma } from '../api';
 import { AppModal } from '../components/app-modal';
 import { AppText } from '../components/app-text';
 import { Button, TextButton } from '../components/button';
+import { Chips } from '../components/chips';
 import { Counter } from '../components/counter';
 import { ErrorText, Field } from '../components/field';
 import { RadioGroup } from '../components/radio-group';
@@ -12,40 +13,27 @@ import { useStyles } from '../context/theme-context';
 import { formatLiters } from '../helpers/format';
 import { useForm } from '../helpers/use-form';
 import { checkRange, parseDecimal } from '../helpers/validate';
-import { RADIUS } from '../theme';
+import { CURVE, RADIUS } from '../theme';
 
 // Усе в літрах
 const MIN_NORMA = 0.1;
 const MAX_NORMA = 15;
 const STEP = 0.1;
-const PRESETS = [1.5, 2, 2.5, 3];
+const PRESETS = [1.5, 2, 2.5, 3].map(value => ({ value, label: `${value} L` }));
 
 // V = M * weight + T * hours
 const RATES = {
   woman: { weight: 0.03, hours: 0.4 },
   man: { weight: 0.04, hours: 0.6 },
 };
-const BOLD = { size: 18, weight: 500 };
 
 const createStyles = colors => ({
-  presets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  preset: {
-    minWidth: 58,
-    minHeight: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderRadius: 20,
-    borderColor: colors.accentSoft,
-  },
-  chosen: { borderColor: colors.accent, backgroundColor: colors.accent },
   calculator: {
     gap: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: RADIUS,
+    padding: 16,
+    borderRadius: RADIUS.card,
+    backgroundColor: colors.well,
+    ...CURVE,
   },
 });
 
@@ -82,7 +70,7 @@ const Calculator = ({ onUse }) => {
         ]}
       />
       <Field
-        label="Your weight in kilograms:"
+        label="Your weight, kg"
         value={weight}
         placeholder="0"
         error={errors.weight}
@@ -90,21 +78,19 @@ const Calculator = ({ onUse }) => {
         onChangeText={setWeight}
       />
       <Field
-        label="The time of active participation in sports or other activities with a high physical load in hours:"
+        label="Hours of sport or hard physical work a day"
         value={hours}
         placeholder="0"
         error={errors.hours}
         keyboardType="decimal-pad"
         onChangeText={setHours}
       />
-      <AppText size={12} line={16} color="note">
+      <AppText size={14} color="note">
         {`${rate.weight} L for each kilogram and ${rate.hours} L for each hour of activity`}
       </AppText>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <AppText style={{ flex: 1 }}>
-          The required amount of water in liters per day:
-        </AppText>
-        <AppText {...BOLD} weight={700} color="accent">
+        <AppText style={{ flex: 1 }}>You need daily</AppText>
+        <AppText size={20} weight={700} color="action">
           {formatLiters(result * 1000)}
         </AppText>
       </View>
@@ -120,7 +106,7 @@ const Calculator = ({ onUse }) => {
 };
 
 export const NormaModal = ({ onClose, onSaved }) => {
-  const styles = useStyles(createStyles);
+  const sheet = useRef(null);
   const { user, setUser } = useAuth();
   const { errors, isBusy, clearError, submit } = useForm();
   const [norma, setNorma] = useState(String(user.norma / 1000));
@@ -140,44 +126,25 @@ export const NormaModal = ({ onClose, onSaved }) => {
     submit({ norma: checkRange(value, MIN_NORMA, MAX_NORMA) }, async () => {
       const answer = await updateNorma(Math.round(value * 1000));
       setUser(answer.user);
-      onSaved();
+      onSaved?.();
+      sheet.current?.close();
     });
 
   return (
-    <AppModal title="My daily norma" onClose={onClose}>
+    <AppModal ref={sheet} title="Daily norma" onClose={onClose}>
       <View style={{ gap: 20 }}>
-        <View>
-          <AppText {...BOLD}>
-            How much water do you want to drink a day?
-          </AppText>
-          <Counter
-            value={formatLiters((value || 0) * 1000)}
-            step="0.1 L"
-            onStep={step}
-          />
-        </View>
-        <View style={styles.presets}>
-          {PRESETS.map(preset => {
-            const isChosen = preset === value;
-            const label = formatLiters(preset * 1000);
-            return (
-              <Pressable
-                key={preset}
-                role="button"
-                aria-label={label}
-                aria-pressed={isChosen}
-                onPress={() => change(String(preset))}
-                style={[styles.preset, isChosen && styles.chosen]}
-              >
-                <AppText color={isChosen ? 'background' : 'accent'}>
-                  {label}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Counter
+          value={formatLiters((value || 0) * 1000)}
+          step="0.1 L"
+          onStep={step}
+        />
+        <Chips
+          options={PRESETS}
+          value={value}
+          onChange={preset => change(String(preset))}
+        />
         <Field
-          label="Or enter your own value in liters:"
+          label="Own value, L"
           value={norma}
           error={errors.norma}
           keyboardType="decimal-pad"
@@ -191,6 +158,7 @@ export const NormaModal = ({ onClose, onSaved }) => {
               : 'Not sure? Calculate by weight'
           }
           onPress={() => setHasCalculator(!hasCalculator)}
+          style={{ marginVertical: -8 }}
         />
         {hasCalculator && (
           <Calculator onUse={result => change(String(result))} />

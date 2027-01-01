@@ -26,7 +26,10 @@ document.querySelectorAll('.modal').forEach(modalRef => {
     if (target !== modalRef) return;
     const { left, right, top, bottom } = modalRef.getBoundingClientRect();
     const isInside =
-      clientX >= left && clientX <= right && clientY >= top && clientY <= bottom;
+      clientX >= left &&
+      clientX <= right &&
+      clientY >= top &&
+      clientY <= bottom;
     if (!isInside) modalRef.close();
   });
 });

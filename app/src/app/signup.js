@@ -1,20 +1,21 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { AppText } from '../components/app-text';
-import { Button, TextButton } from '../components/button';
+import { Button } from '../components/button';
 import { EmailField, ErrorText, PasswordField } from '../components/field';
-import { GuestScreen } from '../components/guest-screen';
-import { Bottle } from '../components/svg';
+import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
+import { usePrivacy } from '../helpers/use-privacy';
 import { checkEmail, checkPassword, checkRepeat } from '../helpers/validate';
-
-const LABEL = { size: 18 };
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
+  const openPrivacy = usePrivacy();
   const { errors, isBusy, clearError, submit } = useForm();
+  const passwordRef = useRef(null);
+  const repeatRef = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -23,6 +24,11 @@ export default function SignUpScreen() {
     setValue(text);
     clearError(field);
   };
+  const goTo = ref => ({
+    returnKeyType: 'next',
+    submitBehavior: 'submit',
+    onSubmitEditing: () => ref.current?.focus(),
+  });
 
   const send = () =>
     submit(
@@ -35,30 +41,31 @@ export default function SignUpScreen() {
     );
 
   return (
-    <GuestScreen>
-      <View style={{ gap: 16 }}>
-        <AppText size={26} line={32} weight={500} role="heading">
-          Sign Up
+    <GuestScreen onBack={() => router.dismissTo('/')}>
+      <View style={{ gap: 20 }}>
+        <AppText size={34} line={40} weight={700} role="heading">
+          Sign up
         </AppText>
         <EmailField
-          label="Enter your email"
-          labelProps={LABEL}
+          label="Email"
           value={email}
           error={errors.email}
           onChangeText={change('email', setEmail)}
+          {...goTo(passwordRef)}
         />
         <PasswordField
-          label="Enter your password"
-          labelProps={LABEL}
+          ref={passwordRef}
+          label="Password"
+          placeholder="At least 8 characters"
           value={password}
           error={errors.password}
           autoComplete="new-password"
           onChangeText={change('password', setPassword)}
+          {...goTo(repeatRef)}
         />
         <PasswordField
+          ref={repeatRef}
           label="Repeat password"
-          labelProps={LABEL}
-          placeholder="Repeat password"
           value={repeat}
           error={errors.repeat}
           autoComplete="new-password"
@@ -67,12 +74,19 @@ export default function SignUpScreen() {
           onChangeText={change('repeat', setRepeat)}
         />
         <ErrorText>{errors.form}</ErrorText>
-        <Button title="Sign Up" isBusy={isBusy} onPress={send} />
-        <TextButton title="Sign in" onPress={() => router.replace('/signin')} />
+        <Button title="Sign up" isBusy={isBusy} onPress={send} />
+        <FormLink
+          text="By signing up you accept the"
+          action="Privacy policy"
+          onPress={openPrivacy}
+        />
+        <FormLink
+          text="Already have an account?"
+          action="Sign in"
+          onPress={() => router.replace('/signin')}
+        />
       </View>
-      <View style={{ alignItems: 'center', marginTop: 'auto' }} aria-hidden>
-        <Bottle width={218} />
-      </View>
+      <GuestHero width={200} isGround />
     </GuestScreen>
   );
 }

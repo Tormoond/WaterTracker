@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { config } from '../config.js';
+import { HttpError } from '../http-error.js';
 import { Session } from '../models/session.js';
+import { User } from '../models/user.js';
 
 const COOKIE = 'wt_session';
 const LIFETIME = config.sessionDays * 24 * 60 * 60 * 1000;
@@ -16,19 +18,27 @@ const cookieOptions = {
 const hashToken = token => createHash('sha256').update(token).digest('hex');
 
 // Сайт тримає токен у cookie, мобільний застосунок — у заголовку
-export const readToken = req => {
+const readBearer = req => {
   const [scheme, token] = (req.get('Authorization') ?? '').split(' ');
-  if (scheme === 'Bearer' && token) return token;
-  return req.cookies[COOKIE];
+  return scheme === 'Bearer' && token ? token : null;
 };
+export const isAppRequest = req => readBearer(req) !== null;
+export const readToken = req => readBearer(req) ?? req.cookies[COOKIE];
 
-export const createSession = async userId => {
+// user — саме той документ, за яким перевіряли пароль
+const createSession = async user => {
   const token = randomBytes(32).toString('base64url');
   await Session.create({
     tokenHash: hashToken(token),
-    user: userId,
+    user: user._id,
     expiresAt: new Date(Date.now() + LIFETIME),
   });
+  // Поки запит був у дорозі, пароль могли змінити, а акаунт — видалити.
+  // Тоді вхід зі старим паролем не має пережити решту сесій
+  if (!(await User.exists({ _id: user._id, password: user.password }))) {
+    await deleteSession(token);
+    throw new HttpError(401, 'Please sign in again');
+  }
   return token;
 };
 
@@ -46,12 +56,15 @@ export const deleteSession = token =>
     ? Session.deleteOne({ tokenHash: hashToken(token) })
     : null;
 
-export const deleteOtherSessions = (userId, currentId) =>
-  Session.deleteMany({ user: userId, _id: { $ne: currentId } });
-
 export const deleteAllSessions = userId => Session.deleteMany({ user: userId });
 
-export const setSessionCookie = (res, token) =>
+// Застосунок отримує токен у відповіді й зберігає сам, а сайт — у cookie,
+// якого не бачить JavaScript
+export const openSession = async (res, user, isApp) => {
+  const token = await createSession(user);
+  if (isApp) return { token };
   res.cookie(COOKIE, token, { ...cookieOptions, maxAge: LIFETIME });
+  return {};
+};
 
 export const clearSessionCookie = res => res.clearCookie(COOKIE, cookieOptions);

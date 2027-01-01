@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { HttpError } from './http-error.js';
+import { isWeakPassword } from './services/weak-passwords.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -11,17 +12,34 @@ export const validate = (schema, data) => {
   throw new HttpError(400, issue.message, issue.path[0] ?? null);
 };
 
+// Лише для нових паролів: зі старим слабким паролем людина ще може увійти
+export const rejectWeakPassword = (value, address, field = 'password') => {
+  if (!isWeakPassword(value, address)) return;
+  throw new HttpError(
+    400,
+    'This password is too easy to guess. Choose another one',
+    field
+  );
+};
+
 const isRealDate = value => {
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 };
 
+const EMAIL_ERROR = 'Enter a valid email';
+// Лише звичайні знаки: через <, кому чи дужки лист пішов би на чужу адресу.
+// Частини правила не перетинаються, тож довгий рядок не зупинить сервер.
+// Те саме правило — на сайті (js/form.js) і в застосунку (helpers/validate.js)
+const EMAIL_PATTERN =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@(?:[a-z\d]+(?:-+[a-z\d]+)*\.)+[a-z\d-]{2,}$/i;
+
 export const email = z
-  .string('Enter a valid email')
+  .string(EMAIL_ERROR)
+  .max(254, { error: EMAIL_ERROR, abort: true }) // довше й не перевіряємо
   .trim()
   .toLowerCase()
-  .max(254, 'Enter a valid email')
-  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Enter a valid email');
+  .regex(EMAIL_PATTERN, EMAIL_ERROR);
 
 export const password = z
   .string('Enter your password')

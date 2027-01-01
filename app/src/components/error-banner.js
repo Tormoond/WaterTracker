@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useStyles } from '../context/theme-context';
-import { RADIUS } from '../theme';
+import { CURVE, RADIUS } from '../theme';
 import { AppText } from './app-text';
 
 const createStyles = colors => ({
@@ -9,8 +9,9 @@ const createStyles = colors => ({
     padding: 12,
     borderWidth: 1,
     borderColor: colors.danger,
-    borderRadius: RADIUS,
-    backgroundColor: colors.background,
+    borderRadius: RADIUS.control,
+    backgroundColor: colors.surface,
+    ...CURVE,
   },
 });
 

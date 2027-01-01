@@ -1,20 +1,18 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { View } from 'react-native';
 import { AppText } from '../components/app-text';
 import { Button, TextButton } from '../components/button';
 import { EmailField, ErrorText, PasswordField } from '../components/field';
-import { GuestScreen } from '../components/guest-screen';
-import { Bottle } from '../components/svg';
+import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { useAuth } from '../context/auth-context';
 import { useForm } from '../helpers/use-form';
 import { checkEmail } from '../helpers/validate';
 
-const LABEL = { size: 18 };
-
 export default function SignInScreen() {
   const { signIn } = useAuth();
   const { errors, isBusy, clearError, submit } = useForm();
+  const passwordRef = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -33,39 +31,45 @@ export default function SignInScreen() {
     );
 
   return (
-    <GuestScreen>
-      <View style={{ gap: 16 }}>
-        <AppText size={26} line={32} weight={500} role="heading">
-          Sign In
+    <GuestScreen onBack={() => router.dismissTo('/')}>
+      <View style={{ gap: 20 }}>
+        <AppText size={34} line={40} weight={700} role="heading">
+          Sign in
         </AppText>
         <EmailField
-          label="Enter your email"
-          labelProps={LABEL}
+          label="Email"
           value={email}
           error={errors.email}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => passwordRef.current?.focus()}
           onChangeText={change('email', setEmail)}
         />
-        <PasswordField
-          label="Enter your password"
-          labelProps={LABEL}
-          value={password}
-          error={errors.password}
-          autoComplete="current-password"
-          onChangeText={change('password', setPassword)}
-          returnKeyType="go"
-          onSubmitEditing={send}
-        />
-        <TextButton
-          title="Forgot password?"
-          onPress={() => router.navigate('/reset')}
-        />
+        <View>
+          <PasswordField
+            ref={passwordRef}
+            label="Password"
+            value={password}
+            error={errors.password}
+            autoComplete="current-password"
+            returnKeyType="go"
+            onSubmitEditing={send}
+            onChangeText={change('password', setPassword)}
+          />
+          <TextButton
+            title="Forgot password?"
+            onPress={() => router.navigate('/reset')}
+          />
+        </View>
         <ErrorText>{errors.form}</ErrorText>
-        <Button title="Sign In" isBusy={isBusy} onPress={send} />
-        <TextButton title="Sign up" onPress={() => router.replace('/signup')} />
+        <Button title="Sign in" isBusy={isBusy} onPress={send} />
+        <FormLink
+          text="New here?"
+          action="Sign up"
+          onPress={() => router.replace('/signup')}
+        />
       </View>
-      <View style={{ alignItems: 'center', marginTop: 'auto' }} aria-hidden>
-        <Bottle width={218} />
-      </View>
+      <GuestHero width={200} isGround />
     </GuestScreen>
   );
 }

@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { HttpError } from '../http-error.js';
 import { toPublicUser, User } from '../models/user.js';
@@ -12,14 +11,19 @@ import {
 } from '../services/reset-codes.js';
 import {
   clearSessionCookie,
-  createSession,
   deleteAllSessions,
   deleteSession,
   findSession,
+  openSession,
   readToken,
-  setSessionCookie,
 } from '../services/sessions.js';
-import { email, password, resetCode, validate } from '../validate.js';
+import {
+  email,
+  password,
+  rejectWeakPassword,
+  resetCode,
+  validate,
+} from '../validate.js';
 
 // client: 'app' — токен повертається у відповіді, без cookie
 const client = z.enum(['web', 'app']).default('web');
@@ -35,33 +39,23 @@ const signInSchema = z.object({
 const forgotSchema = z.object({ email });
 const resetSchema = z.object({ email, code: resetCode, password, client });
 
-// Для невідомого email перевіряємо пароль проти цього хешу, щоб час відповіді
-// не видавав, чи є такий акаунт
-const decoyHash = hashPassword('no such user');
-
-export const createAuthRouter = ({ limit, sendMail, isMailReady }) => {
+export const createAuthRouter = ({
+  limiters,
+  notices,
+  sendMail,
+  isMailReady,
+}) => {
   const router = Router();
 
-  const limiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    handler: () => {
-      throw new HttpError(429, 'Too many attempts. Try again in 15 minutes');
-    },
-  });
-
-  const openSession = async (res, status, user, clientType) => {
-    const token = await createSession(user._id);
-    const body = { user: toPublicUser(user) };
-    if (clientType === 'app') body.token = token;
-    else setSessionCookie(res, token);
-    res.status(status).json(body);
+  const enter = async (req, res, status, user, clientType) => {
+    const session = await openSession(res, user, clientType === 'app');
+    await deleteSession(readToken(req)); // попередній вхід цього ж пристрою
+    res.status(status).json({ user: toPublicUser(user), ...session });
   };
 
-  router.post('/signup', limiter, async (req, res) => {
+  router.post('/signup', limiters.auth, async (req, res) => {
     const data = validate(signUpSchema, req.body);
+    rejectWeakPassword(data.password, data.email);
     const isTaken = new HttpError(
       409,
       'This email is already registered',
@@ -79,20 +73,17 @@ export const createAuthRouter = ({ limit, sendMail, isMailReady }) => {
       // Дві реєстрації одночасно: другу зупиняє унікальний індекс
       throw error.code === 11000 ? isTaken : error;
     }
-    await openSession(res, 201, user, data.client);
+    await enter(req, res, 201, user, data.client);
   });
 
-  router.post('/signin', limiter, async (req, res) => {
+  const signInLimits = [limiters.auth, limiters.account];
+  router.post('/signin', signInLimits, async (req, res) => {
     const data = validate(signInSchema, req.body);
     const user = await User.findOne({ email: data.email });
-    const isCorrect = await verifyPassword(
-      data.password,
-      user?.password ?? (await decoyHash)
-    );
-    if (!user || !isCorrect) {
+    if (!(await verifyPassword(data.password, user?.password))) {
       throw new HttpError(401, 'Email or password is incorrect', 'password');
     }
-    await openSession(res, 200, user, data.client);
+    await enter(req, res, 200, user, data.client);
   });
 
   const sendResetCode = async address => {
@@ -117,7 +108,7 @@ export const createAuthRouter = ({ limit, sendMail, isMailReady }) => {
   };
 
   // Відповідь однакова й миттєва для всіх: вона не видає, чи є такий акаунт
-  router.post('/forgot', limiter, (req, res) => {
+  router.post('/forgot', limiters.auth, (req, res) => {
     const data = validate(forgotSchema, req.body);
     if (!isMailReady) {
       throw new HttpError(503, 'Password reset is not available right now');
@@ -128,16 +119,18 @@ export const createAuthRouter = ({ limit, sendMail, isMailReady }) => {
     res.status(204).end();
   });
 
-  router.post('/reset', limiter, async (req, res) => {
+  router.post('/reset', limiters.auth, async (req, res) => {
     const data = validate(resetSchema, req.body);
+    rejectWeakPassword(data.password, data.email);
     const user = await User.findOne({ email: data.email });
-    if (!user || !(await spendResetCode(user._id, data.code))) {
+    if (!(await spendResetCode(user?._id ?? null, data.code))) {
       throw new HttpError(400, 'The code is incorrect or has expired', 'code');
     }
     user.password = await hashPassword(data.password);
     await user.save();
     await deleteAllSessions(user._id); // хто знав старий пароль, той виходить
-    await openSession(res, 200, user, data.client);
+    await enter(req, res, 200, user, data.client);
+    notices.passwordChanged(user.email);
   });
 
   router.post('/signout', async (req, res) => {

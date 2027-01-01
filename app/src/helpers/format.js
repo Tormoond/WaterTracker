@@ -13,6 +13,16 @@ const MONTHS = [
   'December',
 ];
 
+const WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
+
 const pad = number => String(number).padStart(2, '0');
 
 // Місцева дата, а не UTC: інакше опівночі записи потрапляли б не в той день
@@ -32,11 +42,22 @@ export const formatDate = key => {
   return `${day} ${MONTHS[month - 1]}, ${year}`;
 };
 
+// Посудина на таку кількість води — назва значка
+export const getVessel = amount => {
+  if (amount <= 200) return 'glass-small';
+  return amount < 500 ? 'glass' : 'bottle';
+};
+
+// Date -> "Saturday, 5 December"
+export const formatToday = (date = new Date()) =>
+  `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${getMonthName(date)}`;
+
 export const getTimeValue = (date = new Date()) =>
   `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-// 1500 -> "1.5 L"
-export const formatLiters = ml => `${Number((ml / 1000).toFixed(2))} L`;
+// 1500 -> "1.5 L"; digits — скільки знаків після коми лишати
+export const formatLiters = (ml, digits = 2) =>
+  `${Number((ml / 1000).toFixed(digits))} L`;
 
 // "14:05" -> "2:05 PM"
 export const formatTime = time => {

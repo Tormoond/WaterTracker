@@ -1,183 +1,272 @@
 .daily {
+  /* Значення ставить daily-handler.js */
+  --level: 0; /* бігунок і світло за пляшкою: 1 — норму виконано */
+  --water-y: 388; /* вода: 0 — пляшка повна */
+  --bottle: clamp(150px, 31vh, 270px);
+}
+
+.daily-hero {
   position: relative;
+}
+
+/* На телефоні небо йде від краю до краю й заходить під шапку */
+.daily-hero {
+  --scene-inset: -66px calc(-1 * max(20px, env(safe-area-inset-right))) 0
+    calc(-1 * max(20px, env(safe-area-inset-left)));
+  --scene-water: var(--background);
+}
+
+.daily-date {
+  font-size: 15px;
+  color: var(--sky-note);
+}
+
+.daily-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.daily-total {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .daily-norma {
-  width: max-content;
-  min-width: 164px;
-  padding: 8px 20px;
-  border: 1px solid var(--surface);
-  border-radius: var(--radius);
-  background-color: var(--background);
-  box-shadow: var(--shadow-card);
+  flex-shrink: 0;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: var(--radius-control);
+  text-align: left;
+  background-color: var(--surface);
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
 }
 
-.daily-norma-title {
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 24px;
+.daily-norma:active {
+  transform: scale(0.97);
 }
 
-.daily-norma-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
+.daily-norma-label {
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--note);
 }
 
 .daily-norma-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 25px;
+  color: var(--action);
+}
+
+.daily-status {
+  min-height: 28px;
+  line-height: 28px;
+  color: var(--sky-note);
+}
+
+.daily-status.is-change {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--action-strong);
+}
+
+.daily-status.is-done {
   font-size: 22px;
   font-weight: 700;
-  line-height: 24px;
-  color: var(--accent);
+  color: var(--action-strong);
+  transform-origin: 0 50%;
+  /* вода хлюпнула, кришка впала на місце */
+  animation: well-done 280ms 1600ms var(--ease) backwards;
 }
 
-.daily-norma-edit {
-  color: var(--muted);
-  transition: color var(--transition);
+@keyframes well-done {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 
-.daily-norma-edit:hover {
-  color: var(--warning);
-}
-
-.daily-bottle {
-  width: 218px;
-  height: auto;
-  margin: 8px auto 0;
-}
-
-.daily-actions {
+.daily-card {
+  position: relative; /* над водою сцени */
   display: grid;
-  gap: 16px;
-  margin-top: 16px;
+  gap: 12px;
+  padding: 12px 16px 16px;
 }
 
-.progress {
-  --progress: 0%;
-}
+/* Зона під палець вища за саму смужку. Горизонтальний рух веде бігунок,
+   вертикальний прокручує сторінку */
+.slider {
+  --thumb: 32px;
 
-.progress-title {
-  margin-left: 2px;
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 24px;
-  color: var(--accent);
-}
-
-.progress-track {
   position: relative;
-  height: 8px;
-  margin: 10px 14px 0 10px;
-  border-radius: 4px;
+  height: 44px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+}
+
+.slider-track {
+  position: absolute;
+  inset: 14px 0;
+  border-radius: var(--radius-full);
   background-color: var(--border);
+  overflow: hidden;
 }
 
-.progress-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--progress);
+.slider-track::before {
+  content: '';
+  display: block;
+  width: calc(var(--level) * (100% - var(--thumb)) + var(--thumb) / 2);
+  height: 100%;
   border-radius: inherit;
-  background-color: var(--accent-soft);
-  transition: width 500ms ease-out;
+  background-color: var(--accent);
+  transition: width 500ms var(--ease);
 }
 
-.progress-thumb {
+.slider-thumb {
   position: absolute;
-  top: 50%;
-  left: clamp(7px, var(--progress), 100% - 7px);
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--accent);
+  top: 6px;
+  left: calc(var(--level) * (100% - var(--thumb)));
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 4px solid var(--accent);
   border-radius: 50%;
-  background-color: var(--background);
-  transform: translate(-50%, -50%);
-  transition: left 500ms ease-out;
+  background-color: var(--thumb-color);
+  transition:
+    left 500ms var(--ease),
+    border-color 300ms var(--ease),
+    background-color 300ms var(--ease),
+    box-shadow var(--transition);
+}
+
+/* Норму виконано — той самий знак, що й у календарі */
+.is-full .slider-thumb {
+  border-color: var(--done-border);
+  background-color: var(--done);
+  box-shadow: 0 1px 6px var(--done-shadow);
+}
+
+.is-dragging .slider-track::before {
+  transition: none;
+}
+
+.is-dragging .slider-thumb {
+  transition:
+    border-color 300ms var(--ease),
+    background-color 300ms var(--ease);
+}
+
+.is-dragging .slider {
+  cursor: grabbing;
+}
+
+.is-dragging:not(.is-full) .slider-thumb {
+  box-shadow: 0 0 0 6px var(--accent-halo);
 }
 
 .progress-scale {
-  position: relative;
-  height: 34px;
-  margin: 6px 14px 0 10px;
-}
-
-.progress-mark {
-  position: absolute;
-  top: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: space-between;
+  margin-top: -10px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--note);
+}
+
+.progress-value {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--action);
+}
+
+.daily-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+/* Плитка з посудиною: скільки води додати одним дотиком */
+.quick {
+  display: grid;
   gap: 4px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--accent);
-  transform: translateX(-50%);
-}
-
-.progress-mark::before {
-  content: '';
-  width: 1px;
-  height: 8px;
-  background-color: var(--border);
-}
-
-.progress-mark.is-start {
-  left: 0;
-}
-
-.progress-mark.is-end {
-  left: 100%;
-}
-
-.progress-mark.is-current {
-  left: clamp(7px, var(--progress), 100% - 7px);
-  font-size: 16px;
+  justify-items: center;
+  align-content: center;
+  min-height: 76px;
+  border-radius: var(--radius-control);
   font-weight: 500;
-  transition: left 500ms ease-out;
+  white-space: nowrap;
+  color: var(--action-strong);
+  background-color: var(--border);
+  transition:
+    background-color var(--transition),
+    transform var(--transition);
 }
 
-/* Поточне значення не має налазити на підписи 0% і 100% */
-.progress.is-near-start .is-start,
-.progress.is-near-end .is-end {
-  visibility: hidden;
+.quick:active {
+  transform: scale(0.97);
 }
 
+.quick svg {
+  color: var(--accent);
+}
+
+/* Лише там, де є миша: на телефоні «наведення» лишалося б після дотику */
+@media (hover: hover) {
+  .daily-norma:hover {
+    box-shadow: inset 0 0 0 1px var(--accent-soft);
+  }
+
+  .quick:hover {
+    background-color: var(--border-hover);
+  }
+}
+
+/* На ширших екранах сцена — картка, і вода займає її до самого низу */
 @media (min-width: 768px) {
-  .daily-norma {
+  .daily {
+    --bottle: clamp(200px, 40vh, 380px);
+
+    position: relative;
+    padding: 28px;
+  }
+
+  .daily::before {
+    content: '';
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
+    z-index: -4; /* під сценою */
+    border-radius: var(--radius-card);
+    background-color: var(--sea);
   }
 
-  .daily-norma-value {
-    font-size: 24px;
-    line-height: 26px;
+  .daily-hero {
+    --scene-inset: -28px -28px 0;
+    --scene-water: var(--sea);
   }
 
-  .daily-bottle {
-    width: 402px;
-    margin-top: 0;
+  .daily-hero .scene {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
 
-  .daily-actions {
-    grid-template-columns: repeat(2, 1fr);
-    align-items: center;
-    gap: 32px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .daily-norma {
-    top: 32px;
+  .daily-total {
+    font-size: 72px;
+    line-height: 76px;
   }
 
-  .daily-bottle {
-    width: 100%;
-    max-width: 572px;
-  }
-
-  .daily-actions {
-    grid-template-columns: 1fr 178px;
-    margin-top: 34px;
+  .daily-card {
+    padding: 16px 24px 24px;
   }
 }

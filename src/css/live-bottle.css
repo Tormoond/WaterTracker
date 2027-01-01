@@ -1,0 +1,160 @@
+/* --water-y — на скільки вода нижча за повну пляшку, в одиницях малюнка.
+   Значення ставить daily-handler.js */
+.bottle {
+  position: relative;
+  z-index: 1; /* пляшка й краплі вилітають за межі свого місця */
+  box-sizing: content-box;
+  width: var(--bottle);
+  height: auto;
+  margin: 4px auto 0;
+  padding-bottom: var(--shore);
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden; /* до падіння її на екрані немає */
+}
+
+.bottle.is-ready {
+  visibility: visible;
+}
+
+.bottle > *,
+.bottle-float > *,
+.bottle-water {
+  transform-origin: 268px 515px;
+}
+
+/* Пляшка на воді ледь похитується */
+.bottle-float {
+  animation: bottle-float 3.1s ease-in-out infinite alternate;
+}
+
+@keyframes bottle-float {
+  from {
+    transform: translateY(-3px) rotate(-1.1deg);
+  }
+
+  to {
+    transform: translateY(5px) rotate(1.1deg);
+  }
+}
+
+.bottle-water {
+  transform: translateY(calc(var(--water-y) * 1px));
+}
+
+.bottle.is-ready .bottle-water {
+  transition: transform 1100ms var(--ease);
+}
+
+/* Бігунок веде воду слідом за пальцем */
+.is-dragging .bottle.is-ready .bottle-water {
+  transition: none;
+}
+
+.bottle-slosh {
+  transform-origin: 0 142px;
+}
+
+.bottle-wave {
+  fill: url('#bottle-water');
+  fill-opacity: 0.86;
+  stroke: var(--water-crest);
+  stroke-width: 2.5;
+  animation: wave-move 8s linear infinite;
+}
+
+/* поверхня води, яку видно трохи згори */
+.bottle-wave.is-back {
+  fill: var(--water-crest);
+  fill-opacity: 0.6;
+  stroke: none;
+  animation-duration: 12s;
+  animation-direction: reverse;
+}
+
+.bottle-water-top {
+  stop-color: var(--water-top);
+}
+
+.bottle-water-high {
+  stop-color: var(--water-high);
+}
+
+.bottle-water-low {
+  stop-color: var(--water-low);
+}
+
+.bottle-water-bottom {
+  stop-color: var(--water-bottom);
+}
+
+@keyframes wave-move {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+/* Газ спливає від дна до поверхні води, скільки б її не було */
+.bottle-gas {
+  opacity: clamp(0, (341 - var(--water-y)) / 30, 1);
+}
+
+.bottle-gas circle {
+  fill: var(--water-crest);
+  fill-opacity: 0.6;
+  opacity: 0;
+  animation: gas-rise var(--time) var(--start) linear infinite;
+}
+
+.bottle-gas .is-ring {
+  fill: none;
+  stroke: var(--water-crest);
+  stroke-width: 2.5;
+}
+
+@keyframes gas-rise {
+  12%,
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    /* пляшка нахилена, тож угору — це й трохи праворуч */
+    transform: translate(20px, calc((var(--water-y) - 344) * 1px));
+  }
+}
+
+/* Кадри сплеску й фонтана видно лише під час руху */
+.bottle-splash,
+.bottle-frames {
+  opacity: 0;
+}
+
+.bottle-splash {
+  transform-origin: 268px 500px;
+}
+
+.bottle-cap {
+  transform-origin: 304px 70px;
+}
+
+.bottle-drops {
+  fill: url('#bottle-drop');
+}
+
+.bottle-drops circle {
+  opacity: 0;
+}
+
+.bottle-drop-light {
+  stop-color: #ffffff;
+}
+
+.bottle-drop-body {
+  stop-color: var(--water-high);
+}
+
+.bottle-drop-edge {
+  stop-color: var(--water-bottom);
+}

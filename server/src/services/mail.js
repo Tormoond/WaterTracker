@@ -19,5 +19,10 @@ export const sendMail = async ({ to, subject, text }) => {
     console.log(`\n--- Mail to ${to} ---\n${subject}\n\n${text}\n---\n`);
     return;
   }
-  await transport.sendMail({ from: config.mailFrom, to, subject, text });
+  await transport.sendMail({
+    from: config.mailFrom,
+    to: { name: '', address: to }, // саме одна адреса, а не список через кому
+    subject,
+    text,
+  });
 };

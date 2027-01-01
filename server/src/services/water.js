@@ -1,5 +1,8 @@
+import { HttpError } from '../http-error.js';
 import { DayNorma } from '../models/day-norma.js';
 import { Entry, toPublicEntry } from '../models/entry.js';
+
+const MAX_ENTRIES = 100; // за один день: більше додає хіба що програма
 
 const summarize = (entries, norma) => {
   const total = entries.reduce((sum, { amount }) => sum + amount, 0);
@@ -9,6 +12,12 @@ const summarize = (entries, norma) => {
     percent: Math.min(100, Math.floor((total / norma) * 100)),
     servings: entries.length,
   };
+};
+
+export const rejectFullDay = async (user, date) => {
+  const count = await Entry.countDocuments({ user: user._id, date });
+  if (count < MAX_ENTRIES) return;
+  throw new HttpError(400, `One day can have up to ${MAX_ENTRIES} records`);
 };
 
 // Перший запис дня закріплює за ним норму. Якщо вона вже є, не чіпаємо:

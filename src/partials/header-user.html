@@ -1,6 +1,7 @@
 <header class="header">
   <div class="container header-container">
     <load src="partials/logo.html" />
+    <p class="header-title js-header-title" aria-hidden="true"></p>
     <div class="header-actions">
       <load src="partials/theme-toggle.html" />
       <div class="user-menu js-user-menu">
@@ -18,19 +19,43 @@
         </button>
         <ul class="user-menu-list js-user-menu-list" id="user-menu-list" hidden>
           <li>
-            <button class="user-menu-link" type="button" data-modal-open="setting">
-              <svg width="16" height="16" aria-hidden="true">
-                <use href="./img/icons.svg#icon-settings"></use>
+            <button class="text-button user-menu-link" type="button" data-modal-open="profile">
+              <svg width="20" height="20" aria-hidden="true">
+                <use href="./img/icons.svg#icon-edit"></use>
               </svg>
-              Setting
+              Edit profile
             </button>
           </li>
           <li>
-            <button class="user-menu-link" type="button" data-modal-open="logout">
-              <svg width="16" height="16" aria-hidden="true">
+            <button class="text-button user-menu-link" type="button" data-modal-open="password">
+              <svg width="20" height="20" aria-hidden="true">
+                <use href="./img/icons.svg#icon-lock"></use>
+              </svg>
+              Change password
+            </button>
+          </li>
+          <li>
+            <a class="text-button user-menu-link" href="./privacy.html">
+              <svg width="20" height="20" aria-hidden="true">
+                <use href="./img/icons.svg#icon-shield"></use>
+              </svg>
+              Privacy policy
+            </a>
+          </li>
+          <li>
+            <button class="text-button user-menu-link" type="button" data-modal-open="logout">
+              <svg width="20" height="20" aria-hidden="true">
                 <use href="./img/icons.svg#icon-logout"></use>
               </svg>
               Log out
+            </button>
+          </li>
+          <li>
+            <button class="text-button user-menu-link is-danger" type="button" data-modal-open="account">
+              <svg width="20" height="20" aria-hidden="true">
+                <use href="./img/icons.svg#icon-trash"></use>
+              </svg>
+              Delete account
             </button>
           </li>
         </ul>

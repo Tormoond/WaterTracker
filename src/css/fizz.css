@@ -1,0 +1,43 @@
+/* Бульбашки, між якими міняються вкладки. Лише на телефоні: на ширших
+   екранах вкладок немає. Рух — у js/fizz.js */
+.fizz {
+  position: fixed;
+  inset: 0;
+  z-index: 5; /* над панеллю вкладок, під повідомленнями */
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.fizz.is-on {
+  visibility: visible;
+}
+
+/* Тло, в якому розчиняється сторінка: краї плавні, картинки немає */
+.fizz-veil {
+  height: 200%;
+  background-image: linear-gradient(
+    transparent,
+    var(--background) 20% 80%,
+    transparent
+  );
+  transform: translateY(50%);
+  will-change: transform;
+}
+
+.fizz-bubble {
+  --width: calc(var(--size) * 100vw / 390);
+
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100% - var(--width) / 2);
+  width: var(--width);
+  height: var(--width);
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .fizz {
+    display: none;
+  }
+}

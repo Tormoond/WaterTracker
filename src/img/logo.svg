@@ -1,0 +1,33 @@
+<svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id="logo-glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9cecff" />
+      <stop offset="1" stop-color="#45c4f3" />
+    </linearGradient>
+    <linearGradient id="logo-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2fb6f2" />
+      <stop offset="0.5" stop-color="#1c7fe3" />
+      <stop offset="1" stop-color="#123fae" />
+    </linearGradient>
+    <linearGradient id="logo-rim" x1="0.2" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="0.45" stop-color="#e8fcff" stop-opacity="0.25" />
+      <stop offset="1" stop-color="#8df0ff" stop-opacity="0.7" />
+    </linearGradient>
+    <clipPath id="logo-drop">
+      <path d="M42.3 4.2C40.9 2.1 37.9 2 36.3 3.9 30.6 10.6 8.8 20.4 8.8 39.3 8.8 51.9 19.2 62.2 31.9 62.2S55 51.9 55 39.3C55 28.9 49.2 24.3 45.3 18.7 43 15.3 43 12 43.2 8.9 43.3 7 43.2 5.6 42.3 4.2Z" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#logo-drop)">
+    <path fill="url(#logo-glass)" d="M0 0H64V64H0Z" />
+    <path class="logo-wave is-back" fill="#e4fcff" fill-opacity="0.8" d="M-36 30q8.5 -6 17 0t17 0t17 0t17 0t17 0t17 0t17 0t17 0V66H-36Z" />
+    <path class="logo-wave" fill="url(#logo-water)" d="M-36 32q8.5 5.5 17 0t17 0t17 0t17 0t17 0t17 0t17 0t17 0V66H-36Z" />
+    <path fill="none" stroke="url(#logo-rim)" stroke-width="3.2" d="M42.3 4.2C40.9 2.1 37.9 2 36.3 3.9 30.6 10.6 8.8 20.4 8.8 39.3 8.8 51.9 19.2 62.2 31.9 62.2S55 51.9 55 39.3C55 28.9 49.2 24.3 45.3 18.7 43 15.3 43 12 43.2 8.9 43.3 7 43.2 5.6 42.3 4.2Z" />
+  </g>
+  <path fill="none" stroke="#ffffff" stroke-opacity="0.9" stroke-width="2.8" stroke-linecap="round" d="M20.2 25.3c2.7-3.4 6.2-6.2 9.7-9.1" />
+  <g class="logo-eyes" fill="#ffffff">
+    <ellipse cx="23.4" cy="43" rx="3" ry="4.2" />
+    <ellipse cx="40.6" cy="43" rx="3" ry="4.2" />
+  </g>
+  <path fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" d="M26.8 48q5.2 5.6 10.4 0" />
+</svg>

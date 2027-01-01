@@ -1,8 +1,9 @@
 // Ті самі правила, що й на сервері (server/src/validate.js)
+const EMAIL_PATTERN =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@(?:[a-z\d]+(?:-+[a-z\d]+)*\.)+[a-z\d-]{2,}$/i;
+
 export const checkEmail = value =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-    ? ''
-    : 'Enter a valid email';
+  EMAIL_PATTERN.test(value.trim()) ? '' : 'Enter a valid email';
 
 export const checkPassword = value =>
   value.length >= 8 && value.length <= 64

@@ -1,0 +1,21 @@
+<dialog class="modal" data-modal="account" aria-labelledby="account-modal-title">
+  <div class="modal-head">
+    <h2 class="modal-title" id="account-modal-title">Delete account</h2>
+    <load src="partials/modals/close-button.html" />
+  </div>
+  <form class="modal-form js-account-form" novalidate>
+    <p>Your profile and all water records will be deleted forever. This cannot be undone.</p>
+    <div class="field">
+      <label class="field-label" for="account-password">Your password</label>
+      <div class="field-password">
+        <input class="field-input" type="password" id="account-password" name="password" autocomplete="current-password" aria-describedby="account-password-error" />
+        <load src="partials/password-toggle.html" />
+      </div>
+      <p class="field-error" id="account-password-error" data-error-for="password"></p>
+    </div>
+    <div class="modal-actions">
+      <button class="button is-danger" type="submit">Delete account</button>
+      <button class="button is-secondary" type="button" data-modal-close>Cancel</button>
+    </div>
+  </form>
+</dialog>

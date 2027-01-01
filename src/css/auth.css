@@ -2,90 +2,108 @@
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
+  padding-bottom: 0;
 }
 
 .auth-container {
-  position: relative;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
+  gap: 24px;
 }
 
 .auth-form {
   display: grid;
-  gap: 16px;
+  gap: 20px;
+  align-content: start;
 }
 
 .auth-title {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 32px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
+  letter-spacing: -0.02em;
 }
 
-.auth-link {
+.auth-forgot {
   justify-self: start;
-  color: var(--accent);
-  transition: color var(--transition);
+  margin: -20px 0 -8px;
 }
 
-.auth-link:hover {
-  color: var(--warning);
-}
-
-.auth-link:disabled {
+.auth-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
   color: var(--note);
-  cursor: default;
+}
+
+.auth-more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
 }
 
 .auth-text {
   overflow-wrap: anywhere;
 }
 
-.auth-bottle {
+/* На телефоні пляшка стоїть унизу, а небо переходить у тло сторінки */
+.auth-hero {
+  --bottle: 200px;
+  --scene-inset: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 0
+    calc(-1 * max(20px, env(safe-area-inset-left)));
+
   order: 1;
-  width: 218px;
-  height: auto;
-  margin: auto auto 0;
+  flex-grow: 1;
+  min-height: 250px;
+}
+
+.auth-hero .scene {
+  background-color: transparent;
+  mask-image: linear-gradient(transparent, #000 45%);
 }
 
 @media (min-width: 768px) {
-  .auth-form {
-    width: 336px;
-  }
-
-  .auth-bottle {
-    position: absolute;
-    right: 3px;
-    bottom: 0;
-    z-index: -1;
-    width: 572px;
+  .auth-section {
+    padding: 24px 0 32px;
   }
 
   .auth-container {
-    min-height: 560px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    align-items: center;
+  }
+
+  .auth-form {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .auth-hero {
+    --bottle: 300px;
+    --scene-inset: 0;
+    --front-radius: var(--radius-card);
+    --shore: calc(var(--bottle) * 0.07 + 40px);
+
+    order: 0;
+    align-self: stretch;
+    min-height: 640px;
+  }
+
+  .auth-hero .scene {
+    border-radius: var(--radius-card);
+    background-color: var(--sky);
+    mask-image: none;
   }
 }
 
 @media (min-width: 1280px) {
-  .auth-section {
-    padding: 68px 0 40px;
-  }
-
-  .auth-container {
-    justify-content: center;
-    min-height: 620px;
-  }
-
-  .auth-form {
-    width: 384px;
-    margin-left: 728px;
-    margin-bottom: 120px;
-  }
-
-  .auth-bottle {
-    right: auto;
-    left: -28px;
-    width: 712px;
+  .auth-hero {
+    --bottle: 440px;
   }
 }

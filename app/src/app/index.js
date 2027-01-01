@@ -1,16 +1,16 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { AppText } from '../components/app-text';
 import { Button } from '../components/button';
-import { GuestScreen } from '../components/guest-screen';
+import { FormLink, GuestHero, GuestScreen } from '../components/guest-screen';
 import { Icon } from '../components/svg';
 import { useStyles } from '../context/theme-context';
-import { RADIUS } from '../theme';
+import { CURVE, RADIUS } from '../theme';
 
 const BENEFITS = [
-  ['calendar', 'Habit drive'],
-  ['statistics', 'View statistics'],
-  ['tools', 'Personal rate setting'],
+  ['calendar', 'Build a daily habit'],
+  ['statistics', 'See your statistics'],
+  ['tools', 'Set your own daily norma'],
 ];
 
 const REASONS = [
@@ -24,52 +24,68 @@ const REASONS = [
 ];
 
 const createStyles = colors => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  reasons: {
-    gap: 16,
-    marginTop: 40,
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-    borderRadius: RADIUS,
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  benefit: {
+    padding: 10,
+    borderRadius: RADIUS.full,
     backgroundColor: colors.surface,
-    boxShadow: colors.shadowPanel,
   },
+  reasons: {
+    gap: 14,
+    marginTop: 32,
+    padding: 20,
+    borderRadius: RADIUS.card,
+    backgroundColor: colors.surface,
+    ...CURVE,
+  },
+  // сонечко замість крапки
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.accent,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.done,
   },
 });
 
 export default function WelcomeScreen() {
   const styles = useStyles(createStyles);
+  const { height } = useWindowDimensions();
+  // на низькому екрані пляшка менша, щоб кнопку було видно без прокрутки
+  const bottle = Math.round(Math.min(Math.max(height * 0.3, 150), 230));
   return (
-    <GuestScreen hasWaves>
-      <AppText size={28} line={32} weight={700} role="heading">
+    <GuestScreen>
+      <GuestHero width={bottle} />
+      <AppText size={34} line={40} weight={700} role="heading">
         Water consumption tracker
       </AppText>
-      <AppText size={24} line={30} style={{ marginTop: 16 }}>
-        Record daily water intake and track
+      <AppText size={18} line={26} color="note" style={{ marginTop: 12 }}>
+        Record the water you drink and reach your norma every day
       </AppText>
-      <AppText size={18} weight={500} style={{ marginTop: 24 }}>
-        Tracker Benefits
-      </AppText>
-      <View style={{ gap: 16, marginVertical: 12 }}>
+      <View style={{ gap: 8, marginTop: 24 }}>
+        <Button
+          title="Try tracker"
+          onPress={() => router.navigate('/signup')}
+        />
+        <FormLink
+          text="Already have an account?"
+          action="Sign in"
+          onPress={() => router.navigate('/signin')}
+        />
+      </View>
+      <View style={{ gap: 12, marginTop: 16 }}>
         {BENEFITS.map(([icon, text]) => (
           <View key={icon} style={styles.row}>
-            <Icon name={icon} size={32} />
-            <AppText>{text}</AppText>
+            <View style={styles.benefit}>
+              <Icon name={icon} />
+            </View>
+            <AppText weight={500} style={{ flex: 1 }}>
+              {text}
+            </AppText>
           </View>
         ))}
       </View>
-      <Button
-        title="Try tracker"
-        onPress={() => router.navigate('/signup')}
-        style={{ marginTop: 12 }}
-      />
       <View style={styles.reasons}>
-        <AppText size={18} weight={500}>
+        <AppText size={22} line={28} weight={700} role="heading">
           Why drink water
         </AppText>
         {REASONS.map(text => (

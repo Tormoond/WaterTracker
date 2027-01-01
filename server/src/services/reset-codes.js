@@ -36,7 +36,8 @@ export const createResetCode = async userId => {
   return code;
 };
 
-// Перевіряє код і одразу гасить його: вдруге він не спрацює
+// Перевіряє код і одразу гасить його: вдруге він не спрацює.
+// userId може бути null: для невідомої пошти відповідь триває стільки ж
 export const spendResetCode = async (userId, code) => {
   // Спробу рахуємо до перевірки, щоб запити водночас не обійшли обмеження
   const saved = await ResetCode.findOneAndUpdate(
@@ -47,7 +48,7 @@ export const spendResetCode = async (userId, code) => {
     },
     { $inc: { attempts: 1 } }
   );
-  if (!saved || !(await verifyPassword(code, saved.codeHash))) return false;
+  if (!(await verifyPassword(code, saved?.codeHash))) return false;
   const { deletedCount } = await ResetCode.deleteOne({
     _id: saved._id,
     codeHash: saved.codeHash,

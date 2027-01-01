@@ -1,15 +1,11 @@
-<dialog class="modal delete-modal" data-modal="delete" aria-labelledby="delete-modal-title">
+<dialog class="modal" data-modal="delete" aria-labelledby="delete-modal-title">
   <div class="modal-head">
     <h2 class="modal-title" id="delete-modal-title">Delete entry</h2>
-    <button class="modal-close" type="button" data-modal-close aria-label="Close">
-      <svg width="24" height="24" aria-hidden="true">
-        <use href="./img/icons.svg#icon-close"></use>
-      </svg>
-    </button>
+    <load src="partials/modals/close-button.html" />
   </div>
-  <p class="modal-subtitle">Are you sure you want to delete the entry?</p>
+  <p>Are you sure you want to delete the entry?</p>
   <div class="modal-actions">
-    <button class="button is-danger modal-button js-delete-confirm" type="button">Delete</button>
-    <button class="button is-secondary modal-button" type="button" data-modal-close>Cancel</button>
+    <button class="button is-danger js-delete-confirm" type="button">Delete</button>
+    <button class="button is-secondary" type="button" data-modal-close>Cancel</button>
   </div>
 </dialog>

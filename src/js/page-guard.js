@@ -2,7 +2,8 @@ import { getCurrentUser } from './api';
 import { on, SESSION_EXPIRED } from './events';
 import { notifyError } from './notification';
 
-// <body data-page="guest"> — для гостей, "user" — лише після входу
+// <body data-page="guest"> — для гостей, "user" — лише після входу,
+// "public" — для всіх
 const { page } = document.body.dataset;
 
 const checkAccess = async () => {

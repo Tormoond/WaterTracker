@@ -8,8 +8,9 @@ export const getDateKey = (date = new Date()) =>
 export const getTimeValue = (date = new Date()) =>
   `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-// 1500 -> "1.5 L"
-export const formatLiters = ml => `${Number((ml / 1000).toFixed(2))} L`;
+// 1500 -> "1.5 L"; digits — скільки знаків після коми лишати
+export const formatLiters = (ml, digits = 2) =>
+  `${Number((ml / 1000).toFixed(digits))} L`;
 
 // "14:05" -> "2:05 PM"
 export const formatTime = time => {
@@ -20,8 +21,24 @@ export const formatTime = time => {
 export const formatMonthName = date =>
   date.toLocaleString(LOCALE, { month: 'long' });
 
+// Date -> "Saturday, 5 December"
+export const formatToday = (date = new Date()) =>
+  `${date.toLocaleString(LOCALE, { weekday: 'long' })}, ${date.getDate()} ${formatMonthName(date)}`;
+
+// "2026-12-05" -> "5 December, 2026"
+export const formatDate = key => {
+  const [year, month, day] = key.split('-').map(Number);
+  return `${day} ${formatMonthName(new Date(year, month - 1, day))}, ${year}`;
+};
+
 // "1,8" і "1.8" -> 1.8; усе інше -> NaN
 export const parseDecimal = value => {
   const text = value.trim().replace(',', '.');
   return /^\d+(\.\d+)?$/.test(text) ? Number(text) : NaN;
+};
+
+// Посудина на таку кількість води — назва значка
+export const getVessel = amount => {
+  if (amount <= 200) return 'icon-glass-small';
+  return amount < 500 ? 'icon-glass' : 'icon-bottle';
 };

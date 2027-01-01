@@ -119,26 +119,31 @@ export const getCurrentUser = async () => {
   }
 };
 
-export const updateUser = async ({
-  name,
-  email,
-  gender,
-  avatar,
-  oldPassword,
-  newPassword,
-}) => {
+// Можна передати лише ті поля, що змінилися
+export const updateUser = async ({ oldPassword, newPassword, ...profile }) => {
   const current = openSession().user;
   let credentials = {};
+  const isNewEmail =
+    profile.email && normalizeEmail(profile.email) !== current.email;
 
-  if (newPassword) {
-    if ((await hashPassword(oldPassword, current.salt)) !== current.password) {
-      throw new ApiError('The outdated password is incorrect', 'oldPassword');
+  if (newPassword || isNewEmail) {
+    const hash = await hashPassword(oldPassword ?? '', current.salt);
+    if (hash !== current.password) {
+      throw new ApiError('The current password is incorrect', 'oldPassword');
     }
+  }
+  if (newPassword) {
     const salt = createSalt();
     credentials = { salt, password: await hashPassword(newPassword, salt) };
   }
 
   const { db, user } = openSession();
+  const {
+    name = user.name,
+    email = user.email,
+    gender = user.gender,
+    avatar = user.avatar,
+  } = profile;
   const sameEmail = findByEmail(db, email);
   if (sameEmail && sameEmail.id !== user.id) {
     throw new ApiError('This email is already registered', 'email');
@@ -162,23 +167,37 @@ export const updateNorma = async norma => {
   return toPublicUser(user);
 };
 
-// --- Вода ---
-
-export const getToday = async () => {
-  const { user, entries } = openSession();
-  const today = getDateKey();
-  const items = entries
-    .filter(({ date }) => date === today)
-    .sort((a, b) => a.time.localeCompare(b.time));
-  return { entries: items, ...summarize(items, user.norma) };
+// Назавжди: акаунт разом з усіма записами
+export const deleteAccount = async password => {
+  const current = openSession().user;
+  if ((await hashPassword(password, current.salt)) !== current.password) {
+    throw new ApiError('The password is incorrect', 'password');
+  }
+  const { db, user } = openSession();
+  [db.users, db.entries, db.normas].forEach(table => delete table[user.id]);
+  writeDb(db);
+  localStorage.removeItem(SESSION_KEY);
 };
 
-export const addEntry = async ({ amount, time }) => {
+// --- Вода ---
+
+export const getDay = async (date = getDateKey()) => {
+  const { user, entries, normas } = openSession();
+  const items = entries
+    .filter(entry => entry.date === date)
+    .sort((a, b) => a.time.localeCompare(b.time));
+  return {
+    date,
+    entries: items,
+    ...summarize(items, normas[date] ?? user.norma),
+  };
+};
+
+export const addEntry = async ({ amount, time, date = getDateKey() }) => {
   const { db, user, entries, normas } = openSession();
-  const date = getDateKey();
   const entry = { id: createSalt(), date, time, amount };
   entries.push(entry);
-  normas[date] = user.norma;
+  normas[date] ??= user.norma; // минулий день лишається зі своєю нормою
   writeDb(db);
   return entry;
 };

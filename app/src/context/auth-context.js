@@ -56,6 +56,12 @@ export const AuthProvider = ({ children }) => {
       signIn: async data => enter(await api.signIn(data)),
       signUp: async data => enter(await api.signUp(data)),
       resetPassword: async data => enter(await api.resetPassword(data)),
+      updateUser: async data => {
+        const answer = await api.updateUser(data);
+        // Новий пароль завершує всі входи, тож цей телефон отримує новий ключ
+        if (answer.token) await enter(answer);
+        else setUser(answer.user);
+      },
       deleteAccount: async password => {
         await api.deleteAccount(password);
         await forget();

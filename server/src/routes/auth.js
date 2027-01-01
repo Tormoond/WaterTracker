@@ -11,12 +11,11 @@ import {
 } from '../services/reset-codes.js';
 import {
   clearSessionCookie,
-  createSession,
   deleteAllSessions,
   deleteSession,
   findSession,
+  openSession,
   readToken,
-  setSessionCookie,
 } from '../services/sessions.js';
 import {
   email,
@@ -40,15 +39,18 @@ const signInSchema = z.object({
 const forgotSchema = z.object({ email });
 const resetSchema = z.object({ email, code: resetCode, password, client });
 
-export const createAuthRouter = ({ limiters, sendMail, isMailReady }) => {
+export const createAuthRouter = ({
+  limiters,
+  notices,
+  sendMail,
+  isMailReady,
+}) => {
   const router = Router();
 
-  const openSession = async (res, status, user, clientType) => {
-    const token = await createSession(user._id);
-    const body = { user: toPublicUser(user) };
-    if (clientType === 'app') body.token = token;
-    else setSessionCookie(res, token);
-    res.status(status).json(body);
+  const enter = async (req, res, status, user, clientType) => {
+    const session = await openSession(res, user, clientType === 'app');
+    await deleteSession(readToken(req)); // попередній вхід цього ж пристрою
+    res.status(status).json({ user: toPublicUser(user), ...session });
   };
 
   router.post('/signup', limiters.auth, async (req, res) => {
@@ -71,7 +73,7 @@ export const createAuthRouter = ({ limiters, sendMail, isMailReady }) => {
       // Дві реєстрації одночасно: другу зупиняє унікальний індекс
       throw error.code === 11000 ? isTaken : error;
     }
-    await openSession(res, 201, user, data.client);
+    await enter(req, res, 201, user, data.client);
   });
 
   const signInLimits = [limiters.auth, limiters.account];
@@ -81,7 +83,7 @@ export const createAuthRouter = ({ limiters, sendMail, isMailReady }) => {
     if (!(await verifyPassword(data.password, user?.password))) {
       throw new HttpError(401, 'Email or password is incorrect', 'password');
     }
-    await openSession(res, 200, user, data.client);
+    await enter(req, res, 200, user, data.client);
   });
 
   const sendResetCode = async address => {
@@ -127,7 +129,8 @@ export const createAuthRouter = ({ limiters, sendMail, isMailReady }) => {
     user.password = await hashPassword(data.password);
     await user.save();
     await deleteAllSessions(user._id); // хто знав старий пароль, той виходить
-    await openSession(res, 200, user, data.client);
+    await enter(req, res, 200, user, data.client);
+    notices.passwordChanged(user.email);
   });
 
   router.post('/signout', async (req, res) => {

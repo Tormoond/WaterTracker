@@ -2,13 +2,15 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { HttpError } from '../http-error.js';
 import { authenticate } from '../middlewares/authenticate.js';
-import { toPublicUser } from '../models/user.js';
+import { toPublicUser, User } from '../models/user.js';
 import { confirmAccount, deleteAccount } from '../services/account.js';
 import { hashPassword, verifyPassword } from '../services/passwords.js';
 import { deleteResetCode } from '../services/reset-codes.js';
 import {
   clearSessionCookie,
-  deleteOtherSessions,
+  deleteAllSessions,
+  isAppRequest,
+  openSession,
 } from '../services/sessions.js';
 import { saveDayNorma } from '../services/water.js';
 import {
@@ -54,7 +56,7 @@ const deleteSchema = z.object({
     .max(200, 'The password is incorrect'),
 });
 
-export const createUserRouter = ({ limiters }) => {
+export const createUserRouter = ({ limiters, notices }) => {
   const router = Router();
   router.use(authenticate);
 
@@ -68,9 +70,12 @@ export const createUserRouter = ({ limiters }) => {
     const isNewEmail =
       profile.email !== undefined && profile.email !== user.email;
 
+    const isSensitive = isNewPassword || isNewEmail;
+    const changes = { ...profile };
+
     // На пошту надходить код для скидання пароля. Тож хто змінив пошту, той
     // забрав акаунт: самого входу для цього не досить, потрібен пароль
-    if (isNewPassword || isNewEmail) {
+    if (isSensitive) {
       if (!oldPassword) {
         throw new HttpError(400, 'Enter your current password', 'oldPassword');
       }
@@ -89,21 +94,38 @@ export const createUserRouter = ({ limiters }) => {
         profile.email ?? user.email,
         'newPassword'
       );
-      user.password = await hashPassword(newPassword);
+      changes.password = await hashPassword(newPassword);
     }
 
-    user.set(profile);
+    // Пароль перевіряли за документом, прочитаним на початку запиту. Якщо
+    // відтоді його скинули, запит зі старим паролем уже нічого не змінить
+    const filter = { _id: user._id };
+    if (isSensitive) filter.password = user.password;
+    let saved;
     try {
-      await user.save();
+      saved = await User.findOneAndUpdate(
+        filter,
+        { $set: changes },
+        { returnDocument: 'after', runValidators: true }
+      );
     } catch (error) {
       if (error.code !== 11000) throw error;
       throw new HttpError(409, 'This email is already registered', 'email');
     }
+    if (!saved) throw new HttpError(401, 'Please sign in again');
+
     // Код, надісланий на стару пошту, більше не має працювати
-    if (isNewEmail || isNewPassword) await deleteResetCode(user._id);
-    // Новий пароль завершує вхід на всіх інших пристроях
-    if (isNewPassword) await deleteOtherSessions(user._id, req.sessionId);
-    res.json({ user: toPublicUser(user) });
+    if (isSensitive) await deleteResetCode(user._id);
+    // Новий пароль завершує всі входи, навіть цей: його токен міг хтось
+    // скопіювати. Тому тут же відкриваємо новий
+    let session = {};
+    if (isNewPassword) {
+      await deleteAllSessions(user._id);
+      session = await openSession(res, saved, isAppRequest(req));
+    }
+    res.json({ user: toPublicUser(saved), ...session });
+    if (isNewEmail) notices.emailChanged(user.email);
+    if (isNewPassword) notices.passwordChanged(saved.email);
   });
 
   router.patch('/norma', limiters.write, async (req, res) => {

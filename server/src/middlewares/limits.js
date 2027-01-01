@@ -8,13 +8,15 @@ export const LIMITS = {
   api: 300, // усі запити з однієї адреси за хвилину
   auth: 20, // вхід, реєстрація, скидання з однієї адреси за 15 хвилин
   account: 30, // невдалі входи в один акаунт з усіх адрес за годину
-  password: 10, // неправильний пароль того, хто вже увійшов, за 15 хвилин
+  password: 10, // перевірки пароля того, хто вже увійшов, за 15 хвилин
   write: 200, // нові записи й норми одного користувача за годину
 };
 
 const byAddress = req => ipKeyGenerator(req.ip);
 const byUser = req => String(req.user._id);
-const byEmail = req => String(req.body?.email).trim().toLowerCase();
+const bySession = req => String(req.sessionId);
+const byEmail = req =>
+  String(req.body?.email).slice(0, 254).trim().toLowerCase();
 
 const limit = (max, minutes, message, options) =>
   rateLimit({
@@ -41,16 +43,18 @@ export const createLimiters = max => ({
     keyGenerator: byEmail,
     skipSuccessfulRequests: true,
   }),
-  // Викрадений вхід не має давати змоги підібрати пароль. Рахуємо лише запити,
-  // де пароль справді перевіряли (req.isGuess) і щось не зійшлося
+  // Викрадений вхід не має давати змоги підібрати пароль. Рахуємо запити, де
+  // пароль справді перевіряли (req.isGuess), навіть вдалі: кожна перевірка
+  // дорога. Рахунок окремий для кожного входу, тож нападник не завадить
+  // власнику змінити пароль з іншого
   password: limit(
     max.password,
     15,
     'Too many attempts. Try again in 15 minutes',
     {
-      keyGenerator: byUser,
+      keyGenerator: bySession,
       skipSuccessfulRequests: true,
-      requestWasSuccessful: (req, res) => !req.isGuess || res.statusCode < 400,
+      requestWasSuccessful: req => !req.isGuess,
     }
   ),
   write: limit(max.write, 60, 'Too many records. Try again in an hour', {

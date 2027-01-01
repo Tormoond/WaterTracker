@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import mongoose from 'mongoose';
-import { startLocalMongo } from '../scripts/local-mongo.js';
-import { createApp } from '../src/app.js';
+import {
+  NO_LIMITS,
+  PASSWORD,
+  startTestServer,
+} from '../scripts/local-server.js';
 import { DayNorma } from '../src/models/day-norma.js';
 import { Entry } from '../src/models/entry.js';
 import { ResetCode } from '../src/models/reset-code.js';
@@ -11,67 +13,19 @@ import { User } from '../src/models/user.js';
 import { confirmAccount } from '../src/services/account.js';
 import { hashPassword } from '../src/services/passwords.js';
 
-let database;
-const mails = [];
-const sendMail = async mail => mails.push(mail);
-const servers = [];
-
-const listen = options =>
-  new Promise(resolve => {
-    const server = createApp(options).listen(0, '127.0.0.1', () =>
-      resolve(`http://127.0.0.1:${server.address().port}/api`)
-    );
-    servers.push(server);
-  });
-
+let server;
 let base;
-const NO_LIMITS = { api: 1e6, auth: 1e6 };
-
+let call;
+let listen;
+let mails;
+let register;
+let sendMail;
 before(async () => {
-  database = await startLocalMongo();
-  await mongoose.connect(database.getUri());
-  await Promise.all(Object.values(mongoose.models).map(model => model.init()));
-  base = await listen({ limits: NO_LIMITS, sendMail });
+  server = await startTestServer();
+  ({ base, call, listen, mails, register, sendMail } = server);
 });
+after(() => server.stop());
 
-after(async () => {
-  servers.forEach(server => server.close());
-  await mongoose.disconnect();
-  await database.stop();
-});
-
-const call = async (
-  method,
-  path,
-  { body, token, headers, url = base } = {}
-) => {
-  const response = await fetch(url + path, {
-    method,
-    headers: {
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...headers,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await response.text();
-  return {
-    status: response.status,
-    body: text ? JSON.parse(text) : null,
-    cookie: response.headers.get('set-cookie'),
-  };
-};
-
-let counter = 0;
-const PASSWORD = 'river-stone-1';
-const register = async () => {
-  const email = `user${(counter += 1)}@mail.com`;
-  const { status, body } = await call('POST', '/auth/signup', {
-    body: { email, password: PASSWORD, client: 'app' },
-  });
-  assert.equal(status, 201);
-  return { email, token: body.token, user: body.user };
-};
 const today = new Date().toISOString().slice(0, 10);
 
 test('web sign up sets an httpOnly cookie and hides the token', async () => {
@@ -320,7 +274,7 @@ test('profile update, avatar rules and taken email', async () => {
   assert.deepEqual([taken.status, taken.body.field], [409, 'email']);
 });
 
-test('new password signs out other devices only', async () => {
+test('new password signs out all devices and gives this one a new key', async () => {
   const { token, email } = await register();
   const second = await call('POST', '/auth/signin', {
     body: { email, password: PASSWORD, client: 'app' },
@@ -333,12 +287,14 @@ test('new password signs out other devices only', async () => {
   const wrong = await change('nope');
   assert.deepEqual([wrong.status, wrong.body.field], [400, 'oldPassword']);
   assert.equal((await change(undefined)).status, 400);
-  assert.equal((await change(PASSWORD)).status, 200);
+  const changed = await change(PASSWORD);
+  assert.equal(changed.status, 200);
 
   const isActive = async value =>
     Boolean((await call('GET', '/auth/session', { token: value })).body.user);
-  assert.equal(await isActive(token), true);
+  assert.equal(await isActive(token), false);
   assert.equal(await isActive(second.body.token), false);
+  assert.equal(await isActive(changed.body.token), true);
 
   const signIn = password =>
     call('POST', '/auth/signin', { body: { email, password } });

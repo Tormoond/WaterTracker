@@ -18,7 +18,7 @@ export default defineConfig(({ command }) => {
     },
     preview: { open: true },
     build: {
-      sourcemap: true,
+      sourcemap: false, // карти показували б усім вихідний код із коментарями
       emptyOutDir: true,
       rollupOptions: {
         // Кожен .html у src/ — окрема сторінка; шляхи повні, бо root — це src/

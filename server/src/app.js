@@ -7,11 +7,13 @@ import mongoose from 'mongoose';
 import { config } from './config.js';
 import { handleError } from './middlewares/handle-error.js';
 import { createLimiters, LIMITS } from './middlewares/limits.js';
+import { rejectOtherSites } from './middlewares/same-site.js';
 import { HttpError } from './http-error.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createUserRouter } from './routes/user.js';
 import { createWaterRouter } from './routes/water.js';
 import * as mail from './services/mail.js';
+import { createNotices } from './services/notices.js';
 
 const SITE_DIR = fileURLToPath(new URL('../../dist', import.meta.url));
 
@@ -29,10 +31,12 @@ export const createApp = ({
 } = {}) => {
   const app = express();
   const limiters = createLimiters({ ...LIMITS, ...limits });
+  const notices = createNotices({ sendMail, isMailReady });
   app.set('trust proxy', config.trustProxy);
 
   app.use(
     helmet({
+      xFrameOptions: { action: 'deny' }, // те саме, що frame-ancestors, для старих браузерів
       contentSecurityPolicy: {
         directives: {
           'img-src': ["'self'", 'data:', 'blob:'], // аватари та їх попередній перегляд
@@ -61,12 +65,16 @@ export const createApp = ({
     const isReady = mongoose.connection.readyState === 1;
     res.status(isReady ? 200 : 503).json({ database: isReady });
   });
+  api.use(rejectOtherSites); // до лімітів: чужий сайт не витратить їх за людину
   api.use(limiters.api);
   api.use(express.json({ limit: '200kb' }));
   api.use(cookieParser());
 
-  api.use('/auth', createAuthRouter({ limiters, sendMail, isMailReady }));
-  api.use('/user', createUserRouter({ limiters }));
+  api.use(
+    '/auth',
+    createAuthRouter({ limiters, notices, sendMail, isMailReady })
+  );
+  api.use('/user', createUserRouter({ limiters, notices }));
   api.use('/water', createWaterRouter({ limiters }));
   api.use(() => {
     throw new HttpError(404, 'Not found');

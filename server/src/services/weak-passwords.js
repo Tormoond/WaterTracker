@@ -19,14 +19,19 @@ const WORDS = new Set(
     .split(/\s+/)
 );
 
+// Слово без дописаних у кінці цифр і знаків
+const toWord = text => text.replace(/[^\p{L}]+$/u, '');
+
 export const isWeakPassword = (password, email) => {
   const text = password.toLowerCase();
-  const word = text.replace(/[^\p{L}]+$/u, '');
-  return (
+  const word = toWord(text);
+  const name = email.split('@')[0];
+  return Boolean(
     new Set(text).size < 4 || // aaaaaaaa, 12121212
     COMMON.has(text) ||
     WORDS.has(word) ||
     text === email ||
-    text === email.split('@')[0]
+    text === name ||
+    (word && word === toWord(name)) // pavel1990 для pavel@mail.com
   );
 };

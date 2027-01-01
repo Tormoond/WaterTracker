@@ -1,6 +1,8 @@
 import { notifyError } from './notification';
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Ті самі правила, що й на сервері (server/src/validate.js)
+const EMAIL_PATTERN =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@(?:[a-z\d]+(?:-+[a-z\d]+)*\.)+[a-z\d-]{2,}$/i;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 64;
 

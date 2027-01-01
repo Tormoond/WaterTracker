@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { updateUser } from '../api';
 import { AppModal } from '../components/app-modal';
 import { Button } from '../components/button';
 import { ErrorText, PasswordField } from '../components/field';
@@ -13,7 +12,7 @@ export const PasswordModal = ({ onClose }) => {
   const sheet = useRef(null);
   const newRef = useRef(null);
   const repeatRef = useRef(null);
-  const { setUser } = useAuth();
+  const { updateUser } = useAuth();
   const showToast = useToast();
   const { errors, isBusy, clearError, submit } = useForm();
   const [values, setValues] = useState({
@@ -45,8 +44,7 @@ export const PasswordModal = ({ onClose }) => {
         repeatPassword: checkRepeat(repeatPassword, newPassword),
       },
       async () => {
-        const answer = await updateUser({ oldPassword, newPassword });
-        setUser(answer.user);
+        await updateUser({ oldPassword, newPassword });
         showToast('Password changed');
         sheet.current?.close();
       }

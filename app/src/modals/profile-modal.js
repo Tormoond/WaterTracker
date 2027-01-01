@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { View } from 'react-native';
-import { updateUser } from '../api';
 import { AppModal } from '../components/app-modal';
 import { AppText } from '../components/app-text';
 import { Avatar } from '../components/avatar';
@@ -21,7 +20,7 @@ import { checkEmail } from '../helpers/validate';
 export const ProfileModal = ({ onClose }) => {
   const sheet = useRef(null);
   const emailRef = useRef(null);
-  const { user, setUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const showToast = useToast();
   const { errors, isBusy, clearError, submit } = useForm();
   const [photoError, setPhotoError] = useState('');
@@ -60,11 +59,10 @@ export const ProfileModal = ({ onClose }) => {
           isNewEmail && !oldPassword ? 'Enter your current password' : '',
       },
       async () => {
-        const answer = await updateUser({
+        await updateUser({
           ...values,
           ...(isNewEmail && { oldPassword }),
         });
-        setUser(answer.user);
         showToast('Profile saved');
         sheet.current?.close();
       }
